@@ -1009,3 +1009,54 @@ p.sec-bubble:after{content:"";position:absolute;left:-9px;top:24.5px;border:7px 
 .wbc-count-rt{font-variant-numeric:tabular-nums}
 .juice-head{margin:12px 0 4px}
 .farm-expand{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+
+/* ===== ラウンド38：GI専用タイトル演出＋全頭縦書き出走馬紹介パネル ===== */
+#raceIntro{position:absolute;inset:0;z-index:7}
+.gi-title{display:grid;place-items:center;align-content:center;gap:10px;text-align:center;background:radial-gradient(ellipse at center,#2c3e50,#0d1520 78%);color:#f5d67a;cursor:pointer;overflow:hidden}
+.gi-title.arima{background:radial-gradient(ellipse at center,#4a3410,#171002 78%)}
+.gi-title.swbc{background:radial-gradient(ellipse at center,#3a6fd8,#0a1e4a 80%);color:#ffe98a}
+.gi-title.wbc{background:radial-gradient(ellipse at center,#274b73,#0a1626 78%)}
+.gi-badge{font-weight:800;font-style:italic;background:linear-gradient(#ffe98a,#c9962e);color:#231a04;padding:2px 16px;border-radius:4px;font-size:clamp(14px,2.4vw,22px);z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.gi-name{margin:0;font-size:clamp(30px,6.5vw,58px);letter-spacing:.06em;text-shadow:0 3px 10px #000;z-index:2}
+.gi-sub{margin:0;letter-spacing:.35em;color:#ffe9a8;z-index:2;font-size:clamp(11px,2vw,16px)}
+.gi-hint{margin:6px 0 0;color:#e8e4d2;font-size:12px;opacity:.85;z-index:2}
+.gi-laurel{position:absolute;width:min(360px,80vw);opacity:.45;z-index:1}
+.gi-crest{width:clamp(74px,14vw,118px);z-index:2}
+.gi-jack{width:clamp(110px,22vw,170px);border:3px solid #d8b45a;z-index:2}
+.gi-frame-horse{z-index:2}.gi-frame-horse svg{width:clamp(90px,18vw,140px)}
+.gi-chess{font-size:clamp(56px,11vw,92px);color:#d8b45a;text-shadow:0 3px 8px #000;z-index:2;line-height:1}
+.gi-ribbon{width:min(190px,44vw);height:16px;background:linear-gradient(#e0483e,#a11f16);clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);z-index:2}
+.gi-particles{position:absolute;inset:0;z-index:1;pointer-events:none}
+.gi-particles i{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd76a;opacity:0;animation:giSpark 2.8s linear infinite}
+.gi-particles i:nth-child(3n){left:12%}.gi-particles i:nth-child(3n+1){left:46%}.gi-particles i:nth-child(3n+2){left:78%}
+.gi-particles i:nth-child(4n){top:22%}.gi-particles i:nth-child(4n+1){top:48%}.gi-particles i:nth-child(4n+2){top:66%}.gi-particles i:nth-child(4n+3){top:84%}
+.gi-particles i:nth-child(5n){animation-delay:.7s}.gi-particles i:nth-child(5n+2){animation-delay:1.4s}.gi-particles i:nth-child(7n){animation-delay:2.1s}
+@keyframes giSpark{0%{transform:translateY(14px);opacity:0}30%{opacity:.95}100%{transform:translateY(-30px);opacity:0}}
+.gi-horses{display:flex;align-items:flex-end;gap:4px;z-index:1}
+.gi-horses svg{width:clamp(84px,17vw,132px);filter:brightness(.45) saturate(.7) hue-rotate(185deg)}
+.gi-horses svg.main{width:clamp(110px,22vw,172px)}
+.gi-flourish{width:min(320px,72vw);z-index:2}
+.gi-panel-wrap{display:flex;flex-direction:column;background:rgba(6,12,10,.38);cursor:pointer;padding:10px 8px;gap:6px}
+.intro-head{display:flex;align-items:center;gap:10px;background:linear-gradient(#eef1f4,#b9c0c7);border-radius:4px;padding:5px 10px;color:#14202a;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.intro-grade{background:#2456c8;color:#fff;font-weight:800;font-style:italic;padding:2px 9px;border-radius:3px;white-space:nowrap}
+.intro-race{font-size:clamp(14px,2.6vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.intro-meta{margin-left:auto;background:#14181d;color:#fff;padding:3px 10px;border-radius:3px;font-size:clamp(10px,1.8vw,13px);white-space:nowrap}
+.intro-cols{display:flex;gap:2px;flex:1;min-height:0}
+.intro-col{flex:1 1 0;min-width:0;background:rgba(7,9,13,.9);display:flex;flex-direction:column;border-radius:2px;overflow:hidden}
+.intro-frame{display:flex;flex-direction:column;align-items:stretch;text-align:center}
+.intro-frame b{font-size:clamp(14px,2.4vw,21px);line-height:1.15}
+.intro-frame span{background:#101014;color:#fff;font-weight:700;font-size:clamp(11px,2vw,16px);line-height:1.3}
+.intro-name{writing-mode:vertical-rl;text-orientation:upright;color:#fff;font-weight:700;font-size:clamp(11px,1.9vw,17px);letter-spacing:.06em;margin:8px auto 4px;flex:1;max-height:100%;overflow:hidden}
+.intro-jockey{writing-mode:vertical-rl;text-orientation:upright;color:#c8d2da;font-size:clamp(9px,1.5vw,12px);margin:2px auto 8px}
+.intro-hint{margin:0;text-align:center;color:#f0ecd8;font-size:12px;text-shadow:0 1px 3px #000}
+/* ===== ラウンド39：WBC/SWBC特殊演出チップ ===== */
+.fx-chip{position:absolute;left:10px;top:10px;z-index:5;background:rgba(19,35,28,.92);border:1px solid #d8b45a;color:#ffe9a8;padding:5px 12px;border-radius:4px;font-weight:700;font-size:13px;max-width:72%;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+/* ===== ラウンド40：ジャックポット銀色大型オーバーレイ ===== */
+.jp-overlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;align-content:center;gap:8px;text-align:center;background:rgba(8,10,18,.52);cursor:pointer;padding:16px}
+.jp-overlay .gi-flourish{width:min(430px,82vw)}
+.jp-stage{font-size:clamp(36px,9vw,96px);font-weight:900;font-style:italic;letter-spacing:.02em;line-height:1.05;background:linear-gradient(180deg,#ffffff,#c9d4e2 45%,#7f8ea3 55%,#e8eef6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+.jp-overlay.excellent .jp-stage{background-image:linear-gradient(180deg,#ffffff,#ffd7f2 45%,#b54fd6 60%,#ffe9fb)}
+.jp-overlay.ultimate .jp-stage{background-image:linear-gradient(90deg,#ff6b6b,#ffd56b,#7ee08a,#6bc7ff,#c38bff,#ff6b6b)}
+.jp-amount{font-size:clamp(30px,7vw,72px);font-weight:900;line-height:1.1;background:linear-gradient(180deg,#ffffff,#c9d4e2 45%,#7f8ea3 55%,#e8eef6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+.jp-amount small{font-size:.42em;margin-left:.25em}
+.jp-hint{color:#dfe6ee;font-size:12px;margin:4px 0 0}

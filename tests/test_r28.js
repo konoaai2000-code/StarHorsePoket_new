@@ -38,7 +38,7 @@ function check(cond,msg){if(!cond)fails.push(msg)}
   check(html.includes('ico-crop-${id}'),'farm grid crop icon usage missing');
   check(!html.includes('🔒'),'lock emoji remains');
   check(!html.includes('🐴'),'horse emoji remains on title');
-  check(html.includes('Ver.4.3.30'),'version not 4.3.30');
+  check(html.includes('Ver.4.3.31'),'version not 4.3.31');
 
   for(const throwLS of [false,true]){
     errors.length=0;

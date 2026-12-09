@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Thoroughbred Chronicle"><meta name="theme-color" content="#101d25"><title>Thoroughbred Chronicle | Ver.4.3.30</title><link rel="stylesheet" href="assets/css/game.css">
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Thoroughbred Chronicle"><meta name="theme-color" content="#101d25"><title>Thoroughbred Chronicle | Ver.4.3.31</title><link rel="stylesheet" href="assets/css/game.css">
 
 </head><body><noscript><p style="padding:20px;background:white;color:black">ゲームの起動にはJavaScriptが必要です。HTMLを保存して、スクリプトを実行できるブラウザで開いてください。</p></noscript><span id="saveStatus" class="save-status" role="status">自動保存</span><main id="app"></main><div id="titleOverlay" hidden></div><dialog class="ui-dialog" id="menuDialog"><div id="menuContent"></div></dialog><dialog id="raceDialog"><div class="section"><h2 id="raceTitle">レース</h2><span id="racePhase" class="tag">発走</span><select aria-label="観戦カメラ" id="cameraMode"><option value="auto">デフォルト</option><option value="side">カメラ1（テレビ中継風）</option><option value="wide">カメラ2（上空）</option><option value="own">カメラ3（自馬ターゲット）</option><option value="3d">カメラ4（立体）</option><option value="front">カメラ5（フロント）</option><option value="jockey">カメラ6（ジョッキー）</option></select><label><input type="checkbox" id="runnerNames">馬名</label><button id="fastRace" type="button">2倍速</button><button id="skipRace" type="button">結果を見る</button></div><div class="broadcast-screen"><div class="broadcast-hud"><b id="hudDistance"></b><span id="hudStage"></span></div><canvas id="track" width="700" height="310"></canvas><div id="raceMeter"><i></i></div></div><p id="commentary" style="margin:12px 0;color:#d9e9dc">スタートを待っています。</p><div id="raceResult"></div><button id="closeRace" class="primary" style="margin-top:12px" disabled>厩舎へ戻る</button></dialog><style id="user-art-style"></style><script src="assets/data/real_fields.js"></script><script type="application/json" id="asset-pack">{}</script><script>
 'use strict';
@@ -1883,7 +1883,7 @@ function simulateRace(race,horses,at){
   const solo=horses.length===1&&horses[0].tactics?.solo&&['招待','決勝'].includes(race.grade);const opponents=rivalField(race,at,horses).map(({name,alumnus,ability:estimate,kind,coat},i)=>{
    return {look:coatLook(horseLook(alumnus||{name}),coat),name,kind,estimate,color:runnerColors[i%runnerColors.length],style:alumnus?.style||pick(styles),score:estimate+rand(-9,10),own:false}
   });
-  return {name:race.name,course:race.course||'',grade:race.grade,apt:race.apt,distance:race.distance,at,
+  return {id:race.id,name:race.name,course:race.course||'',grade:race.grade,apt:race.apt,distance:race.distance,at,
     finish:simulateSections(racePace([...field,...opponents.map(v=>solo?{...v,score:v.score-6}:v)]),race.distance),earned:[]};
 }
 function applyRace(replay,horses,race){
@@ -1974,7 +1974,7 @@ go('settings');
 function titleScreen(){
 closeMenu();
 const sel=titleSlotKeep??activeSlot;titleSlotKeep=null;
-showTitle(`<div class="shp-title"><div class="shp-banner"><span>★ ${esc(titleBannerText())} ★</span></div><div class="shp-stage" onclick="titleSlotScreen()" role="button" aria-label="タップでスタート">${shpHorse('shp-horse back','shpGradB',true)}${shpHorse('shp-horse mid','shpGradC',true)}${shpHorse('shp-horse front','shpGradA',false)}<div class="shp-logo">StarHorse<br>Pocket <span class="shp-plus">+</span></div><button type="button" class="shp-news" onclick="event.stopPropagation();titleNews()"><span>公式からの<br>お知らせ</span><span class="shp-news-icon"><span class="ui-ico ico-news"></span></span></button><p class="shp-touch">Touch Screen</p></div><div class="shp-under"><div class="shp-menu"><button type="button" onclick="titleLegal('privacy')">プライバシーポリシー</button><button type="button" onclick="titleLegal('terms')">利用規約</button><button type="button" onclick="titleTransfer()">データ引継ぎ</button><button type="button" onclick="titleOptions()">オプション</button></div><p class="shp-pid">プレイヤーID：${playerId()}</p><div class="shp-foot"><span></span><span>v4.3.30</span></div></div></div>`);titleSlotKeep=sel;
+showTitle(`<div class="shp-title"><div class="shp-banner"><span>★ ${esc(titleBannerText())} ★</span></div><div class="shp-stage" onclick="titleSlotScreen()" role="button" aria-label="タップでスタート">${shpHorse('shp-horse back','shpGradB',true)}${shpHorse('shp-horse mid','shpGradC',true)}${shpHorse('shp-horse front','shpGradA',false)}<div class="shp-logo">StarHorse<br>Pocket <span class="shp-plus">+</span></div><button type="button" class="shp-news" onclick="event.stopPropagation();titleNews()"><span>公式からの<br>お知らせ</span><span class="shp-news-icon"><span class="ui-ico ico-news"></span></span></button><p class="shp-touch">Touch Screen</p></div><div class="shp-under"><div class="shp-menu"><button type="button" onclick="titleLegal('privacy')">プライバシーポリシー</button><button type="button" onclick="titleLegal('terms')">利用規約</button><button type="button" onclick="titleTransfer()">データ引継ぎ</button><button type="button" onclick="titleOptions()">オプション</button></div><p class="shp-pid">プレイヤーID：${playerId()}</p><div class="shp-foot"><span></span><span>v4.3.31</span></div></div></div>`);titleSlotKeep=sel;
 }
 function operationPanel(){
  const items=[['馬主情報','ownerProfile()','ico-owner'],['ランキング',"go('records')",'ico-hall'],['お知らせ',"homeInfo('news')",'ico-news'],['プレゼント',"showExtra('gifts')",'ico-gift'],['神社',"showExtra('shrine')",'ico-shrine'],['厩舎情報','stableInfo()','ico-barn'],['アイテム','inventoryPage()','ico-itembox'],['お買い物','shopPanel()','ico-shop'],['フレンド','friendNote()','ico-friend'],['株券交換所','mExchange()','ico-exchange'],['メダル＆馬封石ショップ','shopPanel()','ico-gem'],['施設改装','stableInfo()','ico-tools'],['秘書選択','secretaryPick()','ico-desk']];
@@ -2575,6 +2575,7 @@ function broadcast3d(ctx,positions,finish,t,now,turf,distance,g){
 }
 function broadcast(ctx, positions, finish, t, now, turf, distance,replay){
  const g=courseFilm(replay),cameraMode=$('cameraMode').value;
+ updateFxChip(replay,positions,distance);
  if(cameraMode==='3d'||(cameraMode==='auto'&&state.qualityMode!=='省電力')){broadcast3d(ctx,positions,finish,t,now,turf,distance,g);courseInset(ctx,g,Math.max(...positions.map(p=>p.d)));return}
  const byPosition=[...positions].sort((a,b)=>b.d-a.d);
  const leader=byPosition[0], own=positions.find(p=>p.v.own);
@@ -2604,6 +2605,7 @@ function broadcast(ctx, positions, finish, t, now, turf, distance,replay){
    }
    ctx.restore();
  }
+ drawWbcFx2d(ctx,replay,x,meters,distance,now);
  function rail(y,space){
    ctx.fillStyle='#f6f3db';
    for(let post=x(Math.floor((meters-anchor/scale)/space)*space);post<710;post+=space*scale)ctx.fillRect(post,y,3,11);
@@ -2688,6 +2690,7 @@ function showRace(replay){
   let skipped=state.speedMode==='結果',lastPhase='';
   skip.onclick=()=>{skipped=true};
   if(!dialog.open)dialog.showModal();
+  if(!skipped&&!replay.introSeen&&isBigRaceReplay(replay)){raceIntroShow(replay,lanes,()=>{replay.introSeen=true;showRace(replay)});return}
   if(!skipped&&!replay.paddockSeen&&state.paddock!==false){paddockShow(replay,lanes,()=>{replay.paddockSeen=true;showRace(replay)});return}
   sfx('start');raceAmbience('start');
   const ctx=$('track').getContext('2d');
@@ -2795,6 +2798,182 @@ function payoutTable(replay,lanes){
 function resultTab(btn,k){const root=btn.closest('#raceResult');root.querySelectorAll('.result-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));root.querySelectorAll('.result-pane').forEach(p=>p.hidden=p.dataset.pane!==k)}
 function replayLastRace(){const r=lastReplay;if(!r)return;showRace({...r,archive:true,paddockSeen:true})}
 function showChallengeSplash(){const names=[...new Set(challengeSplashQueue)];challengeSplashQueue=[];if(!names.length)return;const d=$('raceDialog');if(!d)return;document.getElementById('challengeSplash')?.remove();const ov=document.createElement('div');ov.id='challengeSplash';ov.className='challenge-splash';ov.setAttribute('role','status');ov.innerHTML=`<h2>チャレンジ達成！</h2><div class="gem-row">${names.map(n=>`<div class="gem-card"><span class="ui-ico ico-gem-rainbow"></span><b>${esc(n)}</b></div>`).join('')}</div><p class="gem-hint">タップで閉じる</p>`;ov.onclick=()=>ov.remove();d.appendChild(ov);try{sfx('great')}catch{}setTimeout(()=>ov.remove(),7000)}
+
+/* ===== ラウンド38：GI専用タイトル演出＋全頭縦書き出走馬紹介パネル（動画A・フレーム準拠） ===== */
+const FRAME_COLORS38=['#f2f2f2','#26262b','#d93a3a','#2b5fc7','#f2c41c','#2e9e4f','#f07d1a','#ef7fb0'];
+const WBC_SHORT38={inviteS:'WBCS',wbcM:'WBCM',wbcC:'WBCC',inviteD:'WBCD',wbcT:'WBCT',inviteL:'WBCL'};
+function isBigRaceReplay(replay){return ['GI','国際GI','招待','決勝'].includes(replay?.grade)}
+function raceIdOf(replay){if(replay?.id)return replay.id;const r=races.find(v=>v.name===replay?.name&&v.distance===replay?.distance);return r?r.id:''}
+function introJockey(v){
+ if(v.own){const h=state.horses.find(x=>x.id===v.id);if(h)return riders[h.tactics?.rider]?.[0]||(Number.isInteger(h.regularRider)?riders[h.regularRider]?.[0]:'')||''}
+ return riders[visualSeed(v.name)%riders.length][0];
+}
+function giTitleMotif(replay){
+ const name=replay?.name||'';
+ if(replay?.grade==='決勝')return {cls:'swbc',badge:'GI',title:'SUPER WBC',sub:''};
+ if(replay?.grade==='招待')return {cls:'wbc',badge:'GI',title:WBC_SHORT38[raceIdOf(replay)]||'WBC',sub:name};
+ if(name.includes('有馬記念'))return {cls:'arima',badge:'GI',title:name,sub:'GRAND PRIX'};
+ if(name.includes('宝塚記念'))return {cls:'takarazuka',badge:'GI',title:name,sub:''};
+ if(name.includes('エリザベス女王杯'))return {cls:'queen',badge:'GI',title:name,sub:''};
+ if(name.includes('イギリスダービー'))return {cls:'epsom',badge:'GI',title:name,sub:'EPSOM DOWNS'};
+ if(name.includes('キングジョージ'))return {cls:'kinggeorge',badge:'GI',title:name,sub:'ASCOT'};
+ return {cls:'generic',badge:'GI',title:name,sub:''};
+}
+function laurelSVG(color){const leaves=Array.from({length:7},(_,i)=>{const a=-66+i*22;return `<ellipse cx="0" cy="-40" rx="7" ry="17" transform="rotate(${a})" fill="${color}"/>`}).join('');return `<svg class="gi-laurel" viewBox="-80 -80 160 160" aria-hidden="true"><g transform="scale(-1,1)">${leaves}</g><g>${leaves}</g></svg>`}
+function crestSVG(){return `<svg class="gi-crest" viewBox="0 0 100 112" aria-hidden="true"><path d="M50 4 L92 14 V52 C92 81 74 97 50 107 C26 97 8 81 8 52 V14 Z" fill="rgba(10,16,30,.35)" stroke="#d8b45a" stroke-width="4"/><circle cx="50" cy="40" r="13" fill="#c9406b"/><circle cx="33" cy="57" r="9" fill="#e0678c"/><circle cx="67" cy="57" r="9" fill="#e0678c"/><circle cx="50" cy="66" r="8" fill="#d14f7c"/></svg>`}
+function unionJackSVG(){return `<svg class="gi-jack" viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="#2a3a8f"/><path d="M0 0 L120 70 M120 0 L0 70" stroke="#ffffff" stroke-width="13"/><path d="M0 0 L120 70 M120 0 L0 70" stroke="#c8102e" stroke-width="4"/><rect x="48" width="24" height="70" fill="#ffffff"/><rect y="23" width="120" height="24" fill="#ffffff"/><rect x="53" width="14" height="70" fill="#c8102e"/><rect y="28" width="120" height="14" fill="#c8102e"/></svg>`}
+function flourishSVG(){return `<svg class="gi-flourish" viewBox="0 0 300 24" aria-hidden="true"><path d="M4 12 C40 2 70 22 110 12 C130 7 140 12 150 12 C160 12 170 7 190 12 C230 22 260 2 296 12" fill="none" stroke="#d8b45a" stroke-width="2.5"/><circle cx="150" cy="12" r="4" fill="#d8b45a"/></svg>`}
+function giTitleHTML(m){
+ let orn='';
+ if(m.cls==='takarazuka')orn=laurelSVG('#d8b45a')+'<div class="gi-ribbon"></div>';
+ else if(m.cls==='queen')orn=crestSVG();
+ else if(m.cls==='epsom')orn=unionJackSVG()+`<div class="gi-frame-horse">${shpHorse('gi-horse','giJackGold')}</div>`;
+ else if(m.cls==='kinggeorge')orn='<div class="gi-chess">♞</div>';
+ else if(m.cls==='arima')orn='<div class="gi-particles">'+'<i></i>'.repeat(24)+'</div>';
+ else if(m.cls==='swbc')orn=`<div class="gi-horses">${shpHorse('gi-horse','giSwbA')}${shpHorse('gi-horse main','giSwbB')}${shpHorse('gi-horse','giSwbC')}</div>`+flourishSVG();
+ else if(m.cls==='wbc')orn=flourishSVG();
+ else orn=laurelSVG('#d8b45a');
+ return `${orn}<div class="gi-badge">${esc(m.badge)}</div><h2 class="gi-name">${esc(m.title)}</h2>${m.sub?`<p class="gi-sub">${esc(m.sub)}</p>`:''}<p class="gi-hint">タップで出走馬紹介へ</p>`;
+}
+function introPanelHTML(replay,lanes,conditions){
+ const badge=replay.grade==='決勝'?'GI SWBC':replay.grade==='招待'?('GI '+(WBC_SHORT38[raceIdOf(replay)]||'WBC')):'GI';
+ const weather=conditions==='良'?'☀':'☁';
+ const cols=[...lanes].map((v,i)=>({v,num:i+1})).sort((a,b)=>b.num-a.num).map(({v,num})=>{
+  const frame=Math.min(8,Math.ceil(num/2)),dark=frame===1||frame===5;
+  return `<div class="intro-col"><div class="intro-frame" style="background:${FRAME_COLORS38[frame-1]};color:${dark?'#1c1c1c':'#fff'}"><b>${frame}</b><span>${num}</span></div><div class="intro-name">${esc(v.name)}</div><div class="intro-jockey">${esc(introJockey(v))}</div></div>`}).join('');
+ return `<div class="intro-head"><span class="intro-grade">${esc(badge)}</span><b class="intro-race">${esc(replay.name)}</b><span class="intro-meta">${esc(replay.course||'')}　${esc(replay.apt)}　${replay.distance}m　${weather}　${esc(conditions)}</span></div><div class="intro-cols">${cols}</div><p class="intro-hint">タップで発走へ</p>`;
+}
+function raceIntroShow(replay,lanes,done){
+ const scr=document.querySelector('#raceDialog .broadcast-screen');if(!scr){done();return}
+ const conditions=(replay.at+replay.distance/100)%5===0?'稍重':'良';
+ const ov=document.createElement('div');ov.id='raceIntro';ov.className='gi-title '+giTitleMotif(replay).cls;
+ ov.innerHTML=giTitleHTML(giTitleMotif(replay));scr.appendChild(ov);
+ try{sfx('fanfare')}catch{}
+ let stage=0,timer=setTimeout(advance,2600);
+ function advance(){
+  if(!ov.isConnected)return;
+  if(stage===0){stage=1;clearTimeout(timer);ov.className='gi-panel-wrap';ov.innerHTML=introPanelHTML(replay,lanes,conditions);timer=setTimeout(advance,5600)}
+  else{clearTimeout(timer);ov.remove();done()}
+ }
+ ov.addEventListener('click',advance);
+}
+
+/* ===== ラウンド39：WBC/SWBC特殊演出（動画B・フレーム準拠／期待度は確定済み着順から導出する表示層） ===== */
+const WBC_FX_DEF={inviteS:{kind:'slot',at:800},wbcM:{kind:'windmill',at:1100},wbcC:{kind:'ship',at:1700},wbcT:{kind:'lighthouse',at:1700},inviteL:{kind:'long'},swbc:{kind:'temple'}};
+function wbcFxPlan(replay){
+ if(!replay)return null;
+ if(replay.fxPlan!==undefined)return replay.fxPlan;
+ let plan=null;
+ const id=raceIdOf(replay),def=WBC_FX_DEF[id];
+ if(def&&Array.isArray(replay.finish)&&replay.finish.length){
+  const own=replay.finish.find(v=>v.own);let tier;
+  if(own){const place=replay.finish.indexOf(own)+1;tier=place===1?3:place<=3?2:place<=6?1:0}
+  else tier=visualSeed((replay.name||'')+replay.at)%4;
+  if(def.kind==='long')plan={kind:'long',tier,points:[{at:1800,kind:'jets',on:tier>=1},{at:900,kind:'rainbow',on:tier>=2}]};
+  else if(def.kind==='temple')plan={kind:'temple',tier,points:[.3,.62,.85].map((f,i)=>({at:Math.round(replay.distance*(1-f)),kind:'light',on:i<tier}))};
+  else plan={kind:def.kind,tier,points:[{at:def.at,kind:def.kind,on:true}]};
+ }
+ replay.fxPlan=plan;return plan;
+}
+function fxOutcomeText(kind,tier){
+ const table={
+  slot:['スロットは止まらなかった（期待度 小）','スロットは止まらなかった（期待度 小）','人参が3つ揃った！（期待度 中）','7・7・7が揃った！！（期待度 大）'],
+  windmill:['風車は白・滝は白（期待度 小）','風車は白・滝は白（期待度 小）','風車がオレンジに光った（期待度 中）','風車がオレンジに光り、滝が虹色に輝いた！（期待度 大）'],
+  ship:['橋のたもとに船はない（変化なし）','船が現れた！（期待度アップ 小）','船が現れた！（期待度アップ 小）','船が現れた！（期待度アップ 小）'],
+  lighthouse:['灯台は白く光っている（変化なし）','灯台がオレンジに光った！（期待度アップ 小）','灯台がオレンジに光った！（期待度アップ 小）','灯台がオレンジに光った！（期待度アップ 小）'],
+  jets:['戦闘機は現れなかった（変化なし）','戦闘機編隊が飛来！（期待度アップ 中）','戦闘機編隊が飛来！（期待度アップ 中）','戦闘機編隊が飛来！（期待度アップ 中）'],
+  rainbow:['虹は出なかった（変化なし）','虹は出なかった（変化なし）','虹がかかった！（期待度アップ 中）','虹がかかった！（期待度アップ 中）']};
+ return (table[kind]||[])[tier]||'';
+}
+function fxCaption(plan,pt){
+ if(plan.kind==='temple'){if(!pt.on)return '';const n=plan.points.filter(p=>p.on&&plan.points.indexOf(p)<=plan.points.indexOf(pt)).length;return `特殊演出！ 海底神殿が光を放った（${n}つ目）`}
+ if(pt.kind==='jets')return '特殊演出！ '+fxOutcomeText('jets',pt.on?2:0);
+ if(pt.kind==='rainbow')return '特殊演出！ '+fxOutcomeText('rainbow',pt.on?2:0);
+ return '特殊演出！ '+fxOutcomeText(plan.kind,plan.tier);
+}
+function updateFxChip(replay,positions,distance){
+ const scr=document.querySelector('#raceDialog .broadcast-screen');if(!scr)return;
+ const plan=wbcFxPlan(replay);let chip=document.getElementById('fxChip');
+ if(!plan){chip?.remove();return}
+ if(!chip){chip=document.createElement('div');chip.id='fxChip';chip.className='fx-chip';scr.appendChild(chip)}
+ const progress=Math.max(...positions.map(p=>p.d)),remaining=(1-progress)*distance;
+ let text='';
+ for(const pt of plan.points){if(remaining<=pt.at+40&&remaining>=pt.at-380){text=fxCaption(plan,pt);break}}
+ if(text){if(chip.textContent!==text)chip.textContent=text;chip.style.display=''}
+ else chip.style.display='none';
+}
+function drawFxSlot(ctx,sx,tier){
+ ctx.save();ctx.fillStyle='#232c3f';ctx.fillRect(sx-62,26,124,124);
+ ctx.fillStyle='#ffd76a55';for(let r=0;r<3;r++)for(let c=0;c<4;c++)ctx.fillRect(sx-52+c*27,36+r*12,16,7);
+ ctx.fillStyle='#f5f2e6';ctx.strokeStyle='#c9962e';ctx.lineWidth=3;
+ ctx.beginPath();ctx.roundRect(sx-42,72,84,40,6);ctx.fill();ctx.stroke();
+ const sym=tier>=3?['7','7','7']:tier===2?['🥕','🥕','🥕']:['7','🥕','🍒'];
+ ctx.font='bold 21px system-ui';ctx.textAlign='center';
+ sym.forEach((s,i)=>{ctx.fillStyle=s==='7'?'#d42a2a':'#333';ctx.fillText(s,sx-26+i*26,101)});
+ ctx.fillStyle='#ffd76a';ctx.font='bold 11px system-ui';ctx.fillText('SHOW',sx,64);ctx.restore();
+}
+function drawFxWindmill(ctx,sx,tier,now){
+ ctx.save();
+ ctx.fillStyle='#6b4a2f';ctx.fillRect(sx-175,124,350,7);
+ ctx.fillStyle='#54381f';for(let i=0;i<6;i++)ctx.fillRect(sx-165+i*62,131,7,19);
+ const fall=ctx.createLinearGradient(0,64,0,150);
+ if(tier>=3){['#ff5a5a','#ffb84d','#fff35a','#5ad75a','#5a8cff','#b45aff'].forEach((c,i,arr)=>fall.addColorStop(i/(arr.length-1),c))}
+ else{fall.addColorStop(0,'#ffffff');fall.addColorStop(1,'#cfe0e8')}
+ ctx.fillStyle=fall;ctx.fillRect(sx+72,64,38,86);ctx.fillStyle='#ffffffaa';ctx.fillRect(sx+78,64,7,86);
+ ctx.fillStyle='#7a5230';ctx.beginPath();ctx.moveTo(sx-112,126);ctx.lineTo(sx-84,126);ctx.lineTo(sx-93,56);ctx.lineTo(sx-103,56);ctx.closePath();ctx.fill();
+ const blade=tier>=2?'#ff8c1a':'#f2f2f2';ctx.strokeStyle=blade;ctx.lineWidth=5;ctx.lineCap='round';
+ for(let k=0;k<4;k++){const a=now/300+k*Math.PI/2;ctx.beginPath();ctx.moveTo(sx-98,52);ctx.lineTo(sx-98+Math.cos(a)*30,52+Math.sin(a)*30);ctx.stroke()}
+ ctx.fillStyle='#3a2a16';ctx.beginPath();ctx.arc(sx-98,52,5,0,7);ctx.fill();ctx.restore();
+}
+function drawFxShip(ctx,sx,on){
+ ctx.save();ctx.fillStyle='#6b4a2f';ctx.fillRect(sx-175,118,350,6);
+ ctx.fillStyle='#54381f';for(let i=0;i<6;i++)ctx.fillRect(sx-165+i*62,124,7,12);
+ ctx.fillStyle='#3f6f9f';ctx.fillRect(sx-175,136,350,14);
+ if(on){ctx.fillStyle='#5a3a22';ctx.beginPath();ctx.moveTo(sx-138,138);ctx.lineTo(sx-66,138);ctx.lineTo(sx-76,148);ctx.lineTo(sx-128,148);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f2ede2';ctx.fillRect(sx-122,124,44,12);ctx.fillStyle='#31435c';ctx.fillRect(sx-114,116,20,8);ctx.fillStyle='#c9403c';ctx.fillRect(sx-92,108,4,16)}
+ ctx.restore();
+}
+function drawFxLighthouse(ctx,sx,on){
+ ctx.save();ctx.fillStyle='#1d2b22';ctx.beginPath();ctx.ellipse(sx,152,66,17,0,Math.PI,2*Math.PI);ctx.fill();
+ ctx.fillStyle='#e8e4da';ctx.beginPath();ctx.moveTo(sx-13,150);ctx.lineTo(sx-8,74);ctx.lineTo(sx+8,74);ctx.lineTo(sx+13,150);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#c9403c';ctx.fillRect(sx-10,104,20,11);
+ ctx.fillStyle='#2c3440';ctx.fillRect(sx-9,60,18,14);
+ if(on){const glow=ctx.createRadialGradient(sx,67,2,sx,67,42);glow.addColorStop(0,'rgba(255,160,50,.95)');glow.addColorStop(1,'rgba(255,160,50,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(sx,67,42,0,7);ctx.fill()}
+ ctx.fillStyle=on?'#ff9a1f':'#ffffff';ctx.beginPath();ctx.arc(sx,67,6,0,7);ctx.fill();ctx.restore();
+}
+function drawFxJets(ctx,sx,now){
+ ctx.save();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=5;ctx.lineCap='round';
+ for(let k=0;k<3;k++){const jx=sx-40+k*48+Math.sin(now/240+k)*3,jy=40+k*17;
+  ctx.beginPath();ctx.moveTo(jx-64,jy+15);ctx.quadraticCurveTo(jx-30,jy+7,jx-4,jy+2);ctx.stroke();
+  ctx.fillStyle='#31435c';ctx.beginPath();ctx.moveTo(jx+13,jy);ctx.lineTo(jx-9,jy-5);ctx.lineTo(jx-5,jy+1);ctx.lineTo(jx-9,jy+6);ctx.closePath();ctx.fill()}
+ ctx.restore();
+}
+function drawFxRainbow(ctx,sx){
+ ctx.save();const cols=['#ff5a5a','#ffb84d','#fff35a','#5ad75a','#5a8cff','#b45aff'];
+ cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.globalAlpha=.75;ctx.lineWidth=7;ctx.beginPath();ctx.arc(sx,154,128-i*8,Math.PI,2*Math.PI);ctx.stroke()});
+ ctx.restore();
+}
+function drawFxLight(ctx,sx,now){
+ ctx.save();const flicker=.45+.12*Math.sin(now/90);
+ const beam=ctx.createLinearGradient(0,0,0,160);beam.addColorStop(0,`rgba(160,225,255,${flicker})`);beam.addColorStop(1,'rgba(160,225,255,.04)');
+ ctx.fillStyle=beam;ctx.fillRect(sx-14,0,28,160);
+ const glow=ctx.createRadialGradient(sx,58,2,sx,58,46);glow.addColorStop(0,'rgba(190,235,255,.8)');glow.addColorStop(1,'rgba(190,235,255,0)');
+ ctx.fillStyle=glow;ctx.beginPath();ctx.arc(sx,58,46,0,7);ctx.fill();ctx.restore();
+}
+function drawWbcFx2d(ctx,replay,x,meters,distance,now){
+ const plan=wbcFxPlan(replay);if(!plan)return;
+ for(const pt of plan.points){
+  const sx=x(distance-pt.at);if(sx<-340||sx>1040)continue;
+  if(pt.kind==='slot')drawFxSlot(ctx,sx,plan.tier);
+  else if(pt.kind==='windmill')drawFxWindmill(ctx,sx,plan.tier,now);
+  else if(pt.kind==='ship')drawFxShip(ctx,sx,pt.on);
+  else if(pt.kind==='lighthouse')drawFxLighthouse(ctx,sx,pt.on);
+  else if(pt.kind==='jets'&&pt.on)drawFxJets(ctx,sx,now);
+  else if(pt.kind==='rainbow'&&pt.on)drawFxRainbow(ctx,sx);
+  else if(pt.kind==='light'&&pt.on)drawFxLight(ctx,sx,now);
+ }
+}
+
 function paddockShow(replay,lanes,done){
  const scr=document.querySelector('#raceDialog .broadcast-screen');if(!scr){done();return}
  const ov=document.createElement('div');ov.id='paddock';let i=0;const total=lanes.reduce((n,v)=>n+Math.exp((v.estimate||60)/12),0);
@@ -2819,13 +2998,23 @@ function expeditionPanel(h){
  if(h.trip)return `<p class="notice">${esc(h.trip.route)} に遠征中です。${esc(status(h))}</p><button class="gold" onclick="completeTripNow('${h.id}')" ${state.progress.gems>=1?'':'disabled'}>今すぐ完了（馬封石1個）</button>`;
  return `<p>${esc(h.name)} · ${h.apt} ${h.distance}m · 残り${h.week}週</p><label>遠征先<select id="expRegion"><option>国内</option><option>海外</option></select></label><label>路線<select id="expRoute">${expeditionRoutes(h).map((r,i)=>`<option value="${i}" ${r.eligible?'':'disabled'}>${r.label}${r.eligible?'':'（適性外）'}</option>`).join('')}</select></label><p class="muted">残りの現役週をすべて使って遠征し、ゲーム内の週送りで帰還します。</p><button class="gold" onclick="dispatchHorse()" ${ready(h)&&!h.entry&&h.week>=10?'':'disabled'}>適性路線へ遠征（残り全週）</button><details><summary>遠征ラリー</summary>${(state.progress.rallies||[]).map(esc).join(' ／ ')||'未獲得'}</details>`;
 }
+
+/* ===== ラウンド40：ジャックポット表示を原作の銀色大型オーバーレイ様式に（動画Cフレーム準拠） ===== */
+function jpAmountText(amount){return Number(amount).toFixed(1)}
+function showJackpotOverlay(jp){
+ document.getElementById('jpOverlay')?.remove();
+ const ov=document.createElement('div');ov.id='jpOverlay';ov.className='jp-overlay '+jp.stage.split(' ')[0].toLowerCase();
+ ov.innerHTML=`${flourishSVG()}<b class="jp-stage">${esc(jp.stage)}</b><strong class="jp-amount">${jpAmountText(jp.amount)}<small>枚獲得！</small></strong><p class="jp-hint">タップで閉じる</p>`;
+ ov.onclick=()=>ov.remove();document.body.appendChild(ov);setTimeout(()=>ov.remove(),9000);
+}
+
 function afterWeekReports(inWeekChain){
  if(programSplashPending){
   programSplashPending=false;
   const hasReports=!!(state.jackpots?.length||state.tripReports?.length||centerDoneQueue.length);
   if(inWeekChain&&!hasReports){programSplash();return}
  }
- if(state.jackpots?.length){const jp=state.jackpots.shift();facilityView('jackpot','JACKPOT',`<div class="jackpot ${jp.stage.split(' ')[0].toLowerCase()}"><b>${esc(jp.stage)}</b><strong>${jp.amount.toLocaleString()}枚</strong></div>`,'閉じる');sfx('win');save();return}
+ if(state.jackpots?.length){const jp=state.jackpots.shift();showJackpotOverlay(jp);sfx('win');save();return}
  if(state.tripReports?.length){const r=state.tripReports.shift();const sec=Number(state.secretary)||0;facilityView('tripReport','遠征結果報告書',`<div class="trip-report"><h3>${esc(r.name)}</h3><p>路線：${esc(r.route)}</p><p class="trip-prize">獲得賞金 <b>${r.prize.toLocaleString()}枚</b></p><p>通算獲得賞金 ${Number(r.total||0).toLocaleString()}枚</p><div class="sec-bubble"><span class="staff-image portrait${sec}"></span><p>遠征から帰ってきたよ。獲得賞金は${r.prize.toLocaleString()}枚です。</p></div><p class="muted">現役期間を終えたので、厩舎から繁殖入りできます。</p></div>`,'閉じる');save()}
  if(centerDoneQueue.length&&showCenterReports())return;
 }
@@ -3264,7 +3453,7 @@ function raceAmbience(phase){
 
 /* ===== 第11弾：レース後の演出（ゴール → 確定・着順発表 → 賞金・獲得 → 秘書コメント）。表示のみで計算には関与しない ===== */
 let raceFinaleToken=0;
-function raceFinaleReset(){raceFinaleToken++;document.getElementById('raceFinale')?.remove();document.querySelector('#raceResult .finale-card')?.remove()}
+function raceFinaleReset(){raceFinaleToken++;document.getElementById('raceFinale')?.remove();document.querySelector('#raceResult .finale-card')?.remove();document.getElementById('fxChip')?.remove();document.getElementById('raceIntro')?.remove()}
 const secRaceWin=['やりましたね！　見事な勝利です！','やったー！　勝った勝った！　最高だよ！','勝ちました……！　本当に、よく頑張りましたね','勝ったわね。よくやったわ、見事な走りよ','すごーい！　一着だよ！　おめでとう！'];
 const secRacePlace=['惜しかったですね。上位争いはしっかりできていますよ','あとちょっとだったね！　次は絶対勝てるよ！','惜しかったです……。でも、いい走りでしたよ','悪くないわ。あと一歩、詰めていきましょう','おしいー！　でもすっごくがんばってたよ！'];
 const secRaceBoard=['掲示板は確保できました。次はもう少し上を目指しましょう','掲示板入り！　次はもっと上を狙おう！','掲示板に載りましたね。少しずつ、前進です','掲示板は確保。次は上位を狙うわよ','掲示板だよ！　次はもっと上にいこうね！'];
