@@ -29,7 +29,7 @@ async function boot(url){
 (async()=>{
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
-  check(html.includes('Ver.4.3.38'),'static: version 4.3.38');
+  check(html.includes('Ver.4.3.39'),'static: version 4.3.39');
   // ラウンド47: WebGLレース経路は全面撤去され、従来レンダラ（broadcast/broadcast3d）に戻った
   check(!html.includes('id="track3d"'),'static: no track3d canvas (round47 rollback)');
   check(!html.includes('function raceGL('),'static: no raceGL (round47 rollback)');

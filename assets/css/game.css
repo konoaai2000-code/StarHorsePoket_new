@@ -1086,6 +1086,16 @@ p.sec-bubble:after{content:"";position:absolute;left:-9px;top:24.5px;border:7px 
 .jp-amount{font-size:clamp(30px,7vw,72px);font-weight:900;line-height:1.1;background:linear-gradient(180deg,#ffffff,#c9d4e2 45%,#7f8ea3 55%,#e8eef6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .jp-amount small{font-size:.42em;margin-left:.25em}
 .jp-hint{color:#dfe6ee;font-size:12px;margin:4px 0 0}
+/* ラウンド48：ULTIMATE段階演出（WIN LIMIT表示＋鍵／MILLIONロック／メダルシャワー） */
+.jp-winlimit{display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:700;font-size:clamp(13px,2.4vw,20px);text-shadow:0 2px 4px rgba(0,0,0,.65);margin:2px 0 0}
+.jp-key{width:clamp(46px,8vw,78px);height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.jp-lock{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;animation:jpLockIn .45s ease-out}
+.jp-lock-svg{width:min(580px,94vw);height:auto;filter:drop-shadow(0 12px 20px rgba(0,0,0,.5))}
+@keyframes jpLockIn{from{opacity:0;transform:scale(1.3)}to{opacity:1;transform:none}}
+.jp-shower{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.jp-medal{position:absolute;top:-70px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#cfd6de 45%,#8d97a5 78%,#e8edf3);border:2px solid #aeb8c4;box-shadow:inset 0 0 0 3px #eef2f7,0 3px 6px rgba(0,0,0,.35);color:#5a6572;font-weight:900;font-style:normal;animation:jpMedalFall var(--t,2.4s) linear var(--d,0s) infinite}
+@keyframes jpMedalFall{0%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(115vh) rotate(320deg)}}
+@media(prefers-reduced-motion:reduce){.jp-medal{animation:none}.jp-lock{animation:none}}
 
 /* ===== 全面3D表示（horse3d.js / WebGL） ===== */
 .h3d-view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
