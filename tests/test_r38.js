@@ -25,7 +25,7 @@ async function toHome(window,doc){
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
   // ---------- static ----------
-  check(html.includes('Ver.4.3.31'),'static: version 4.3.31');
+  check(html.includes('Ver.4.3.33'),'static: version 4.3.33');
   for(const fn of ['raceIntroShow','introPanelHTML','giTitleMotif','wbcFxPlan','fxOutcomeText','fxCaption','updateFxChip','drawWbcFx2d','drawFxSlot','drawFxWindmill','drawFxShip','drawFxLighthouse','drawFxJets','drawFxRainbow','drawFxLight','showJackpotOverlay','jpAmountText','isBigRaceReplay'])
     check(html.includes('function '+fn),'static: function '+fn);
   check(html.includes('WBC_FX_DEF'),'static: WBC_FX_DEF table');
