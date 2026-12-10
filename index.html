@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Thoroughbred Chronicle"><meta name="theme-color" content="#101d25"><title>Thoroughbred Chronicle | Ver.4.3.31</title><link rel="stylesheet" href="assets/css/game.css">
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Thoroughbred Chronicle"><meta name="theme-color" content="#101d25"><title>Thoroughbred Chronicle | Ver.4.3.33</title><link rel="stylesheet" href="assets/css/game.css">
 
 </head><body><noscript><p style="padding:20px;background:white;color:black">ゲームの起動にはJavaScriptが必要です。HTMLを保存して、スクリプトを実行できるブラウザで開いてください。</p></noscript><span id="saveStatus" class="save-status" role="status">自動保存</span><main id="app"></main><div id="titleOverlay" hidden></div><dialog class="ui-dialog" id="menuDialog"><div id="menuContent"></div></dialog><dialog id="raceDialog"><div class="section"><h2 id="raceTitle">レース</h2><span id="racePhase" class="tag">発走</span><select aria-label="観戦カメラ" id="cameraMode"><option value="auto">デフォルト</option><option value="side">カメラ1（テレビ中継風）</option><option value="wide">カメラ2（上空）</option><option value="own">カメラ3（自馬ターゲット）</option><option value="3d">カメラ4（立体）</option><option value="front">カメラ5（フロント）</option><option value="jockey">カメラ6（ジョッキー）</option></select><label><input type="checkbox" id="runnerNames">馬名</label><button id="fastRace" type="button">2倍速</button><button id="skipRace" type="button">結果を見る</button></div><div class="broadcast-screen"><div class="broadcast-hud"><b id="hudDistance"></b><span id="hudStage"></span></div><canvas id="track" width="700" height="310"></canvas><div id="raceMeter"><i></i></div></div><p id="commentary" style="margin:12px 0;color:#d9e9dc">スタートを待っています。</p><div id="raceResult"></div><button id="closeRace" class="primary" style="margin-top:12px" disabled>厩舎へ戻る</button></dialog><style id="user-art-style"></style><script src="assets/data/real_fields.js"></script><script type="application/json" id="asset-pack">{}</script><script>
 'use strict';
@@ -206,7 +206,7 @@ function horseFigure(h,mode='adult',phase=null){
  line('M198 56 Q203 58 207 55 M174 39 Q175 44 181 45',tone(base,-.63),.9,.85)+
  (h.tack?line('M176 26 L180 45 199 55 M199 45 L194 53','#663d24',2,.96):'');
  const stretch=.92+a[5]/1500,depth=(foal?.85:.94)+a[4]/2100,limbs=(foal?1.12:.95)+a[6]/2300;
- return `<svg xmlns="http://www.w3.org/2000/svg" class="equine-model ${head?'portrait':''}" viewBox="${head?'138 5 77 79':'10 1 215 175'}" data-look="${a.join('-')}" role="img" aria-label="${esc(h.name||'競走馬')}"><defs>${defs}</defs><g transform="translate(111 96) scale(${stretch} ${limbs}) translate(-111 -96)">${leg(0,77,95)}${leg(2,151,95)}<g transform="rotate(${moving?Math.sin(phase)*6:0} 64 74)"><g transform="translate(64 74) scale(${.91+a[9]/1150} ${.87+a[8]/900}) translate(-64 -74)">${tail}</g></g>${leg(1,68,96)}${leg(3,143,95)}<g transform="translate(0 97) scale(1 ${depth}) translate(0 -97)">${body}<g transform="rotate(${(a[7]-128)/65+(moving?Math.sin(phase)*2:0)} 147 70)">${neck}${face}</g></g></g></svg>`
+ return `<svg xmlns="http://www.w3.org/2000/svg" class="equine-model ${head?'portrait':''}" viewBox="${head?'138 5 77 79':'10 1 215 175'}" data-look="${a.join('-')}" role="img" aria-label="${esc(h.name||'競走馬')}"><defs>${defs}</defs><g transform="translate(111 96) scale(${stretch} ${limbs}) translate(-111 -96)">${leg(0,77,95)}${leg(2,151,95)}<g transform="rotate(${moving?Math.sin(phase)*6:0} 64 74)"><g transform="translate(64 74) scale(${.91+a[9]/1150} ${.87+a[8]/900}) translate(-64 -74)">${tail}</g></g>${leg(1,68,96)}${leg(3,143,95)}<g transform="translate(0 97) scale(1 ${depth}) translate(0 -97)">${body}<g transform="rotate(${(a[7]-128)/65+(moving?Math.sin(phase)*2:0)} 147 70)${foal?' translate(163 32) scale(1.15) translate(-163 -32)':''}">${neck}${face}</g></g></g></svg>`
 }
 let horseDrawIndex=0;
 
@@ -220,7 +220,7 @@ function individualSprite(v,frame){
  const key=(v.id||v.name)+'/'+raceLook(v).join('.')+'/'+frame;
  if(!spriteCache31.has(key)){
   const image=new Image();image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(horseFigure({...v,look:raceLook(v)},'adult',frame*Math.PI/4));
-  if(spriteCache31.size>900)spriteCache31.clear();
+  if(spriteCache31.size>900){const it=spriteCache31.keys();for(let i=0;i<300;i++){const k=it.next();if(k.done)break;spriteCache31.delete(k.value)}}
   spriteCache31.set(key,image)
  }
  return spriteCache31.get(key)
@@ -1409,8 +1409,8 @@ function playGrowth(h,replay=true){
   actors.innerHTML=(i===1&&dam?'<div class="dam41">'+horseFigure(dam)+'</div>':'')+(sc.herd?'<div class="herd41a">'+horseFigure(h,'foal')+'</div><div class="herd41b">'+horseFigure(h,'foal')+'</div>':'')+'<div class="young41">'+horseFigure(h,'foal')+'</div>'+(sc.watch?stopwatchSVG(sc.watch):'');
   const young=actors.querySelector('.young41');
   if(moving&&!quiet){
-   const frames=Array.from({length:8},(_,k)=>horseFigure(h,'foal',k*Math.PI/4)),start=performance.now();let last=-1;
-   function run(now){if(ended||!d.open)return;const n=Math.floor((now-start)/108)%8;if(n!==last){last=n;young.innerHTML=frames[n]}raf=requestAnimationFrame(run)}raf=requestAnimationFrame(run)
+   const frames=Array.from({length:8},(_,k)=>{const w=document.createElement('div');w.innerHTML=horseFigure(h,'foal',k*Math.PI/4);return w.firstElementChild}),start=performance.now();let last=-1;
+   function run(now){if(ended||!d.open)return;const n=Math.floor((now-start)/108)%8;if(n!==last){last=n;young.replaceChildren(frames[n])}raf=requestAnimationFrame(run)}raf=requestAnimationFrame(run)
   }
   air.className='air41 '+(sc.art==='blossom'?'petals41':sc.art==='stars'?'star41':sc.art==='snow'?'snow41':sc.art==='storm'?'bolt41':sc.fx==='burst'?'burst41':'');
   air.innerHTML=sc.art==='blossom'?Array.from({length:18},(_,j)=>'<i style="--x:'+((j*43)%101)+'%;--delay:-'+(j*.43)+'s"></i>').join(''):sc.art==='snow'?Array.from({length:22},(_,j)=>'<i style="--x:'+((j*37)%101)+'%;--delay:-'+(j*.37)+'s"></i>').join(''):'';
@@ -1757,7 +1757,7 @@ function showDraw(index){
  const cards=rows.map(x=>studs.find(h=>h.id===x?.id));if(cards.some(h=>!h))return;
  const dialog=$('menuDialog'),content=$('menuContent');
  if(index>=rows.length){
-  facilityView('drawSummary','ガチャ結果',`<div class="summary39">${cards.map((h,i)=>`<button class="tile40" aria-pressed="false" onclick="resultDetail(${i})"><b>${esc(h.name)}</b><span class="mini40">${horseFigure(h)}${cardBadge(h)}</span></button>`).join('')}</div><div id="resultDetail" class="result40" aria-live="polite"></div><button onclick="homeInfo('gacha')">ガチャ画面へ</button>`);resultDetail(0);return
+  facilityView('drawSummary','ガチャ結果',`<div class="summary39">${cards.map((h,i)=>`<button class="tile40" aria-pressed="false" onclick="resultDetail(${i})">${cardFace(h)}<span class="tile40-sub">${cardBadge(h)}</span></button>`).join('')}</div><div id="resultDetail" class="result40" aria-live="polite"></div><button onclick="homeInfo('gacha')">ガチャ画面へ</button>`);resultDetail(0);return
  }
  const h=cards[index],tier=cardRank(h);dialog.dataset.view='drawReveal';
  content.innerHTML=`<div class="stage39 ${tier>=4?'prism39':'gold40'}" style="--foil:${['#afa596','#bfd2c8','#89b5d0','#d294ae','#eacc73','#f3dfac'][tier]}">
@@ -1974,7 +1974,7 @@ go('settings');
 function titleScreen(){
 closeMenu();
 const sel=titleSlotKeep??activeSlot;titleSlotKeep=null;
-showTitle(`<div class="shp-title"><div class="shp-banner"><span>★ ${esc(titleBannerText())} ★</span></div><div class="shp-stage" onclick="titleSlotScreen()" role="button" aria-label="タップでスタート">${shpHorse('shp-horse back','shpGradB',true)}${shpHorse('shp-horse mid','shpGradC',true)}${shpHorse('shp-horse front','shpGradA',false)}<div class="shp-logo">StarHorse<br>Pocket <span class="shp-plus">+</span></div><button type="button" class="shp-news" onclick="event.stopPropagation();titleNews()"><span>公式からの<br>お知らせ</span><span class="shp-news-icon"><span class="ui-ico ico-news"></span></span></button><p class="shp-touch">Touch Screen</p></div><div class="shp-under"><div class="shp-menu"><button type="button" onclick="titleLegal('privacy')">プライバシーポリシー</button><button type="button" onclick="titleLegal('terms')">利用規約</button><button type="button" onclick="titleTransfer()">データ引継ぎ</button><button type="button" onclick="titleOptions()">オプション</button></div><p class="shp-pid">プレイヤーID：${playerId()}</p><div class="shp-foot"><span></span><span>v4.3.31</span></div></div></div>`);titleSlotKeep=sel;
+showTitle(`<div class="shp-title"><div class="shp-banner"><span>★ ${esc(titleBannerText())} ★</span></div><div class="shp-stage" onclick="titleSlotScreen()" role="button" aria-label="タップでスタート">${shpHorse('shp-horse back','shpGradB',true)}${shpHorse('shp-horse mid','shpGradC',true)}${shpHorse('shp-horse front','shpGradA',false)}<div class="shp-logo">StarHorse<br>Pocket <span class="shp-plus">+</span></div><button type="button" class="shp-news" onclick="event.stopPropagation();titleNews()"><span>公式からの<br>お知らせ</span><span class="shp-news-icon"><span class="ui-ico ico-news"></span></span></button><p class="shp-touch">Touch Screen</p></div><div class="shp-under"><div class="shp-menu"><button type="button" onclick="titleLegal('privacy')">プライバシーポリシー</button><button type="button" onclick="titleLegal('terms')">利用規約</button><button type="button" onclick="titleTransfer()">データ引継ぎ</button><button type="button" onclick="titleOptions()">オプション</button></div><p class="shp-pid">プレイヤーID：${playerId()}</p><div class="shp-foot"><span></span><span>v4.3.33</span></div></div></div>`);titleSlotKeep=sel;
 }
 function operationPanel(){
  const items=[['馬主情報','ownerProfile()','ico-owner'],['ランキング',"go('records')",'ico-hall'],['お知らせ',"homeInfo('news')",'ico-news'],['プレゼント',"showExtra('gifts')",'ico-gift'],['神社',"showExtra('shrine')",'ico-shrine'],['厩舎情報','stableInfo()','ico-barn'],['アイテム','inventoryPage()','ico-itembox'],['お買い物','shopPanel()','ico-shop'],['フレンド','friendNote()','ico-friend'],['株券交換所','mExchange()','ico-exchange'],['メダル＆馬封石ショップ','shopPanel()','ico-gem'],['施設改装','stableInfo()','ico-tools'],['秘書選択','secretaryPick()','ico-desk']];
@@ -2402,7 +2402,7 @@ function courseInset(ctx,g,d){
 }
 
 // Each station describes the centre, width and depth of an anatomical cross-section.
-function horseLoft(rows,color,sides=10){
+function horseLoft(rows,color,sides=10,belly=0){
  const vertices=[],faces=[];
  for(let i=0;i<rows.length;i++){
   const [x,y,z,w,h]=rows[i],before=rows[Math.max(0,i-1)],after=rows[Math.min(i+1,rows.length-1)];
@@ -2416,7 +2416,9 @@ function horseLoft(rows,color,sides=10){
   const [a,b,c]=indices.map(i=>vertices[i]),u=b.map((n,i)=>n-a[i]),v=c.map((n,i)=>n-a[i]);
   const nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0],length=Math.hypot(nx,ny,nz)||1;
   const lit=.85+.28*(-nx*.32+ny*.83+nz*.39)/length;
-  const shade=[rgb>>16,(rgb>>8)&255,rgb&255].map(c=>Math.min(255,Math.round(c*lit+4)));
+  const cy=indices.reduce((s,i)=>s+vertices[i][1],0)/indices.length;
+  const tint=belly?Math.max(0,Math.min(.13,belly*(1.16-cy)*.22)):0;
+  const shade=[rgb>>16,(rgb>>8)&255,rgb&255].map(c=>Math.min(255,Math.round(c*lit+4+(255-c)*tint)));
   faces.push([indices,'rgb('+shade.join(',')+')'])
  }
  for(let i=1;i<rows.length;i++)for(let j=0;j<sides;j++){const a=(i-1)*sides+j,b=(i-1)*sides+(j+1)%sides;face([a,b,b+sides,a+sides])}
@@ -2426,20 +2428,54 @@ function horseLoft(rows,color,sides=10){
 const equineMeshes38=new Map();
 function horseMeshes(g){
  const key=g.join('-');if(equineMeshes38.has(key))return equineMeshes38.get(key);
- const coat=coatColor(g),hair=maneColor(g),mass=.86+g[4]/840;
- const body=[[-1.12,1.4,.09,.12],[-1.03,1.41,.26,.29],[-.83,1.42,.37,.41],[-.61,1.43,.39,.42],[-.36,1.42,.34,.35],[-.1,1.39,.37,.37],[.15,1.4,.39,.4],[.38,1.46,.35,.42],[.56,1.55,.30,.39],[.65,1.71,.24,.33],[.73,1.88,.20,.28],[.83,2.04,.16,.23],[.96,2.20,.145,.17],[1.07,2.27,.14,.135],[1.19,2.24,.155,.17],[1.30,2.18,.125,.135],[1.41,2.09,.096,.095],[1.52,2.03,.098,.078],[1.58,2.02,.075,.055]];
- const loft=(rows,c,n)=>horseLoft(rows,c,n);
- const parts=[loft(body.map(([x,y,w,h])=>[x,y,0,w*(x<.57?mass:1),h]),coat,16),
- loft([[.48,1.83,0,.07,.035],[.65,2.02,0,.067,.07],[.82,2.22,0,.06,.07+g[8]/5000],[1,2.4,0,.05,.045],[1.15,2.36,0,.025,.022]],hair),
- loft([[-.98,1.61,0,.07,.07],[-1.16,1.53,.01,.095,.12],[-1.23,1.31,.025,.09,.13],[-1.34,1.03,.045,.08,.1],[-1.54,.83-g[8]/1400,.05,.015,.018]],hair)];
- for(const sign of [-1,1]){
-  parts.push(loft([[1.04,2.36,sign*.072,.055,.067],[1.035,2.46,sign*.09,.043,.042],[1.07,2.57,sign*.11,.008,.009]],coat,8),
-  loft([[1.185,2.275,sign*.15,.004,.008],[1.21,2.277,sign*.154,.011,.022],[1.232,2.28,sign*.149,.004,.008]],'#211b18',8),
-  loft([[1.524,2.045,sign*.089,.004,.006],[1.545,2.044,sign*.093,.008,.014],[1.56,2.04,sign*.084,.004,.006]],'#322722',8))
+ const coat=coatColor(g),hair=maneColor(g),mass=.86+g[4]/840,L=.93+g[5]/1100;
+ const body=[[-1.14,1.38,.085,.115],[-1.08,1.40,.20,.24],[-.99,1.42,.315,.345],[-.86,1.43,.375,.415],[-.64,1.435,.395,.43],[-.40,1.42,.35,.365],[-.16,1.385,.375,.385],[.08,1.385,.395,.415],[.30,1.43,.365,.435],[.47,1.51,.315,.40],[.58,1.63,.255,.345],[.68,1.79,.215,.295],[.79,1.97,.175,.245],[.90,2.12,.155,.19],[1.00,2.235,.145,.15],[1.10,2.28,.145,.14],[1.21,2.245,.16,.175],[1.315,2.185,.13,.14],[1.415,2.095,.10,.10],[1.52,2.03,.10,.08],[1.585,2.015,.078,.056]];
+ const loft=(rows,c,n,b=0)=>horseLoft(rows,c,n,b);
+ const parts=[loft(body.map(([x,y,w,h])=>[x*L,y,0,w*(x<.57?mass:1),h]),coat,16,1)];
+ // たてがみ：頸の稜線に沿う房状ロフト（量は遺伝子[8]）
+ const maneLen=.15+g[8]/820,crest=[[1.10,2.40],[.97,2.30],[.84,2.17],[.71,2.03],[.59,1.91],[.50,1.84]];
+ for(let i=0;i<crest.length-1;i++){
+  const [cx,cy]=crest[i],[nx,ny]=crest[i+1],mx=(cx+nx)/2,my=(cy+ny)/2,len=maneLen*(0.82+0.18*Math.sin(i*1.7+g[8]));
+  parts.push(loft([[cx*L,cy,.028,.052,.058],[mx*L,my-len*.52,.052,.046,.04],[mx*L,my-len,.058,.010,.012]],hair,6))
  }
- if(g[1]>=64){const end=g[1]>=160?1.48:1.28;parts.push(loft([[1.19,2.396,0,.008,.008],[1.24,2.377,0,.029,.012],[end,g[1]>=160?2.14:2.346,0,.009,.008]],'#eee7d9',8))}
+ // 尾：3節カーブ（太さ・長さは遺伝子[9]）
+ const th=.78+g[9]/300;
+ parts.push(loft([[-1.06*L,1.60,0,.075*th,.082*th],[-1.20*L,1.52,.012,.10*th,.125*th],[-1.29*L,1.30,.03,.096*th,.138*th],[-1.38*L,1.05,.05,.086*th,.112*th],[-1.49*L,.88-g[9]/1500,.056,.028,.028]],hair,10));
+ for(const sign of [-1,1]){
+  parts.push(loft([[1.04*L,2.36,sign*.072,.055,.067],[1.035*L,2.46,sign*.09,.043,.042],[1.07*L,2.57,sign*.11,.008,.009]],coat,8),
+  loft([[1.185*L,2.275,sign*.15,.004,.008],[1.21*L,2.277,sign*.154,.011,.022],[1.232*L,2.28,sign*.149,.004,.008]],'#211b18',8),
+  loft([[1.524*L,2.045,sign*.089,.004,.006],[1.545*L,2.044,sign*.093,.008,.014],[1.56*L,2.04,sign*.084,.004,.006]],'#322722',8))
+ }
+ if(g[1]>=64){const end=g[1]>=160?1.48:1.28;parts.push(loft([[1.19*L,2.396,0,.008,.008],[1.24*L,2.377,0,.029,.012],[end*L,g[1]>=160?2.14:2.346,0,.009,.008]],'#eee7d9',8))}
  if(equineMeshes38.size>=80)equineMeshes38.delete(equineMeshes38.keys().next().value);
  equineMeshes38.set(key,parts);return parts
+}
+// ポーズ済み脚ジオメトリのキャッシュ（疾走位相を24ステップに量子化し、毎フレームのロフト再構築を排除する）
+const posedLegsCache=new Map();
+function buildLegs(g,phase){
+ const coat=coatColor(g),legScale=.93+g[6]/1500,meshes=[];
+ for(let n=0;n<4;n++){
+  const rear=n<2,side=n%2,z=(side?.21:-.21),x=rear?-.76:.48;
+  const stride=phase===null?(side?.09:-.09):Math.sin(phase+(rear?2.8:0)+side*.85),lift=phase===null?0:Math.max(0,-stride);
+  const knee=x+(rear?.23:.035)+.26*stride,ankle=knee+(rear?-.34:.015)+.34*stride;
+  const hoof=ankle+.09+.10*stride,foot=.095+.32*lift,level=(g[2]>>(2*n))&3;
+  const Y=v=>foot+(v-foot)*legScale;
+  meshes.push(horseLoft([[x,1.4,z,.15,.18],[x+(rear?.07:-.01),Y(1.15),z,.125,.16],[knee,Y(.77+.1*lift),z,.079,.092],[ankle,Y(foot+.18),z,.04,.047],[hoof,foot,z,.047,.045]],coat,8));
+  if(level)meshes.push(horseLoft([[ankle+(hoof-ankle)*.1,foot+.075+level*.035,z,.047,.052],[hoof,foot,z,.05,.051]],'#ede7d8',8));
+  meshes.push(horseLoft([[hoof-.035,foot,z,.052,.037],[hoof+.012,foot-.04,z,.064,.046],[hoof+.096,foot-.052,z,.05,.025]],'#433c36',8))
+ }
+ return meshes
+}
+function posedLegs(g,phase){
+ if(phase===null)return buildLegs(g,null);
+ const step=((Math.round(phase/(Math.PI*2)*24)%24)+24)%24,key=g.join('-')+'|L'+step;
+ let m=posedLegsCache.get(key);
+ if(!m){
+  m=buildLegs(g,step*Math.PI*2/24);
+  if(posedLegsCache.size>=480){const it=posedLegsCache.keys();for(let i=0;i<120;i++){const k=it.next();if(k.done)break;posedLegsCache.delete(k.value)}}
+  posedLegsCache.set(key,m)
+ }
+ return m
 }
 function poseHorse(g,phase,transform,polygon){
  function draw(mesh){
@@ -2447,15 +2483,26 @@ function poseHorse(g,phase,transform,polygon){
   for(const [indices,color] of mesh.faces)polygon(indices.map(i=>points[i]),color)
  }
  horseMeshes(g).forEach(draw);
- for(let n=0;n<4;n++){
-  const rear=n<2,side=n%2,z=(side?.21:-.21),x=rear?-.76:.48;
-  const stride=phase===null?(side?.09:-.09):Math.sin(phase+(rear?2.8:0)+side*.85),lift=phase===null?0:Math.max(0,-stride);
-  const knee=x+(rear?.23:.035)+.26*stride,ankle=knee+(rear?-.34:.015)+.34*stride;
-  const hoof=ankle+.09+.10*stride,foot=.095+.32*lift,level=(g[2]>>(2*n))&3;
-  draw(horseLoft([[x,1.4,z,.15,.18],[x+(rear?.07:-.01),1.15,z,.125,.16],[knee,.77+.1*lift,z,.079,.092],[ankle,foot+.18,z,.04,.047],[hoof,foot,z,.047,.045]],coatColor(g),8));
-  if(level)draw(horseLoft([[ankle+(hoof-ankle)*.1,foot+.075+level*.035,z,.047,.052],[hoof,foot,z,.05,.051]],'#ede7d8',8));
-  draw(horseLoft([[hoof-.035,foot,z,.052,.037],[hoof+.012,foot-.04,z,.064,.046],[hoof+.096,foot-.052,z,.05,.025]],'#433c36',8))
- }
+ posedLegs(g,phase).forEach(draw);
+}
+// 楕円体（騎手など）の単位ジオメトリ・テンプレートと面色LUT（毎フレームの再テッセレーション／文字列生成を排除）
+const ellipsoidTemplates=new Map();
+function ellipsoidTemplate(sides,rings){
+ const key=sides+'x'+rings;let t=ellipsoidTemplates.get(key);
+ if(t)return t;
+ const verts=[],faces=[];
+ for(let u=0;u<=sides;u++)for(let v=0;v<=rings;v++){const az=u*2*Math.PI/sides,lat=v*Math.PI/rings-Math.PI/2;verts.push([Math.cos(lat)*Math.cos(az),Math.sin(lat),Math.cos(lat)*Math.sin(az)])}
+ for(let u=0;u<sides;u++)for(let v=0;v<rings;v++){const a=u*(rings+1)+v,b=(u+1)*(rings+1)+v;faces.push([a,b,b+1,a+1,.76+.22*Math.sin((v+.5)*Math.PI/rings)+.1*Math.cos(u*2*Math.PI/sides)])}
+ t={verts,faces};ellipsoidTemplates.set(key,t);return t
+}
+const shadeCache=new Map();
+function shadeOf(color,light){
+ const key=color+'|'+Math.round(light*24);let s=shadeCache.get(key);
+ if(s)return s;
+ const rgb=parseInt(color.slice(1),16);
+ s='rgb('+[(rgb>>16)&255,(rgb>>8)&255,rgb&255].map(c=>Math.min(255,Math.round(c*light))).join(',')+')';
+ if(shadeCache.size>600)shadeCache.clear();
+ shadeCache.set(key,s);return s
 }
 function inspectModel(){
  const h=current();if(!h)return;
@@ -2541,17 +2588,12 @@ function broadcast3d(ctx,positions,finish,t,now,turf,distance,g){
     function local(x,y,z){x*=.92+genes[5]/1400;y*=.94+genes[6]/1900;return [origin[0]+x*p.tx+z*p.nx,y+bounce,origin[2]+x*p.tz+z*p.nz]}
     const shadow=project(...origin);if(shadow){ctx.fillStyle='#38483255';polygon([local(-1.2,-bounce+.012,0),local(-.55,-bounce+.012,-.37),local(1,-bounce+.012,-.17),local(1.18,-bounce+.012,.18),local(-.4,-bounce+.012,.39)],'#566543')}
     function ellipsoid(x,y,z,length,height,width,color,tilt=0){
-      const sides=wide?6:8,rings=wide?3:5, rgb=parseInt(color.slice(1),16);
-      const surface=(u,v)=>{
-        const az=u*2*Math.PI/sides,lat=v*Math.PI/rings-Math.PI/2;
-        const a=length*Math.cos(lat)*Math.cos(az),b=height*Math.sin(lat);
-        return local(x+a*Math.cos(tilt)-b*Math.sin(tilt),y+a*Math.sin(tilt)+b*Math.cos(tilt),z+width*Math.cos(lat)*Math.sin(az));
-      };
-      for(let u=0;u<sides;u++)for(let v=0;v<rings;v++){
-        const light=.76+.22*Math.sin((v+.5)*Math.PI/rings)+.1*Math.cos(u*2*Math.PI/sides);
-        const shaded=[(rgb>>16)&255,(rgb>>8)&255,rgb&255].map(c=>Math.min(255,Math.round(c*light)));
-        polygon([surface(u,v),surface(u+1,v),surface(u+1,v+1),surface(u,v+1)],'rgb('+shaded.join(',')+')');
-      }
+      const tpl=ellipsoidTemplate(wide?6:8,wide?3:5),ct=Math.cos(tilt),st=Math.sin(tilt);
+      const pts=tpl.verts.map(([ux,uy,uz])=>{
+        const a=length*ux,b=height*uy;
+        return local(x+a*ct-b*st,y+a*st+b*ct,z+width*uz);
+      });
+      for(const [i0,i1,i2,i3,light] of tpl.faces)polygon([pts[i0],pts[i1],pts[i2],pts[i3]],shadeOf(color,light));
     }
     function limb(ax,ay,bx,by,z,r,color){
       ellipsoid((ax+bx)/2,(ay+by)/2,z,Math.hypot(bx-ax,by-ay)/2+r*.36,r,r,color,Math.atan2(by-ay,bx-ax));
@@ -2623,8 +2665,8 @@ function broadcast(ctx, positions, finish, t, now, turf, distance,replay){
    const px=x(p.d*distance), w=(wide?34:57)*(1+lane*.46), h=w*0.64;
    if(px < -w || px > 700+w)continue;
    ctx.fillStyle='#20352655';ctx.beginPath();ctx.ellipse(px,y-2,w*.39,h*.072,0,0,Math.PI*2);ctx.fill();
-   const frame=Math.floor(t*distance*.094+p.i)%8,sprite=individualSprite(p.v,frame);
-   if(sprite.naturalWidth){ctx.drawImage(sprite,px-w*.54,y-h,w*1.12,h);ctx.fillStyle=p.v.color;ctx.beginPath();ctx.ellipse(px+w*.05,y-h*.56,w*.072,h*.09,-.6,0,2*Math.PI);ctx.fill();ctx.beginPath();ctx.arc(px+w*.09,y-h*.68,w*.047,0,2*Math.PI);ctx.fill()}
+   const frame=Math.floor(t*distance*.094+p.i)%8,sprite=individualSprite(p.v,frame),img=sprite.naturalWidth?sprite:individualSprite(p.v,0);
+   if(img.naturalWidth){ctx.drawImage(img,px-w*.54,y-h,w*1.12,h);ctx.fillStyle=p.v.color;ctx.beginPath();ctx.ellipse(px+w*.05,y-h*.56,w*.072,h*.09,-.6,0,2*Math.PI);ctx.fill();ctx.beginPath();ctx.arc(px+w*.09,y-h*.68,w*.047,0,2*Math.PI);ctx.fill()}
    ctx.fillStyle=p.v.own?'#ffe081':'#fff';ctx.strokeStyle='#192b32';ctx.lineWidth=3;
    ctx.font='bold '+(wide?10:12)+'px system-ui';ctx.textAlign='center';
    const tag=String(p.v.number||p.i+1)+($('runnerNames').checked?' '+p.v.name:'');
@@ -2694,7 +2736,8 @@ function showRace(replay){
   if(!skipped&&!replay.paddockSeen&&state.paddock!==false){paddockShow(replay,lanes,()=>{replay.paddockSeen=true;showRace(replay)});return}
   sfx('start');raceAmbience('start');
   const ctx=$('track').getContext('2d');
-  let lastPaint=-Infinity,previous=performance.now(),elapsed=0,speed=state.speedMode==='倍速'?2:1;const fast=$('fastRace');fast.textContent=speed===1?'2倍速':'等速';fast.onclick=()=>{speed=speed===1?2:1;fast.textContent=speed===1?'2倍速':'等速'};
+  for(const v of lanes)for(let f=0;f<8;f++)individualSprite(v,f);
+  let lastPaint=-Infinity,lastCommentary='',previous=performance.now(),elapsed=0,speed=state.speedMode==='倍速'?2:1;const fast=$('fastRace');fast.textContent=speed===1?'2倍速':'等速';fast.onclick=()=>{speed=speed===1?2:1;fast.textContent=speed===1?'2倍速':'等速'};
   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1500:8500;
   function frame(now){
     elapsed+=(now-previous)*speed;previous=now;const t=skipped?1:clamp(elapsed/duration,0,1);
@@ -2707,7 +2750,7 @@ function showRace(replay){
     const progress=t===1?1:Math.max(...positions.map(p=>p.d)),phase=coursePhase(courseFilm(replay),progress);
     $('racePhase').textContent=phase;$('hudStage').textContent=phase;$('hudDistance').textContent='残り '+Math.ceil((1-progress)*replay.distance/10)*10+'m';$('raceMeter').firstElementChild.style.width=(t*100)+'%';
  if(phase!==lastPhase){lastPhase=phase;raceCall(phase,positions,lanes,leader,t,finish,speed)}
-    $('commentary').textContent=t<1?`${leader}が先頭　残り ${Math.ceil((1-progress)*replay.distance)}m`:`${finish[0].name}が優勝！`;
+    let cmt=t<1?`${leader}が先頭　残り ${Math.ceil((1-progress)*replay.distance)}m`:`${finish[0].name}が優勝！`;
     const split=Math.floor(t*replay.distance/400);
     if(split>lastSplit){
  const fraction=split*400/replay.distance, elapsedAt=v=>{
@@ -2718,10 +2761,11 @@ function showRace(replay){
  }
     if(t>.35&&t<1){
  const order=[...positions].sort((a,b)=>b.d-a.d),chaser=order[1],gap=chaser?(order[0].d-chaser.d)*replay.distance:0;
- if(chaser)$('commentary').textContent+='　'+chaser.v.name+(gap<2?'が並びかける！':gap<6?'がすぐ後ろを追走。':'が2番手。先頭との差は約'+Math.round(gap)+'m。');
+ if(chaser)cmt+='　'+chaser.v.name+(gap<2?'が並びかける！':gap<6?'がすぐ後ろを追走。':'が2番手。先頭との差は約'+Math.round(gap)+'m。');
  }
- if(t<1&&sectional)$('commentary').textContent+='　'+sectional;
-    if(t<1)$('commentary').textContent+='　通過 '+clockTime(winSeconds*t);
+ if(t<1&&sectional)cmt+='　'+sectional;
+    if(t<1)cmt+='　通過 '+clockTime(winSeconds*t);
+    if(cmt!==lastCommentary){lastCommentary=cmt;$('commentary').textContent=cmt}
     if(t<1){requestAnimationFrame(frame);return}
     const ownInRace=finish.some(v=>v.own),earnedMedals=(replay.earned||[]).reduce((n,e)=>{const m=/賞金\s*([\d,]+)枚/.exec(e);return n+(m?Number(m[1].replace(/,/g,'')):0)},0);
     const debutHorse=replay.debut?state.horses.find(x=>x.id===replay.debut):null;
@@ -3139,7 +3183,7 @@ function legendCatalogueView(page=0){
  const cards=all.slice(page*per,page*per+per).map(h=>{
   const owned=unlocked(h),open=!!p.legends[h.id],wait=Math.max(0,(p.legendReady[h.id]||0)-state.clock);
   const cond=open?(wait?'生産可能まで あと'+wait+'週':'配合可能'):!owned?'株券を入手すると表示':p.awake[h.id]!==4?'覚醒4で解放可能（現在'+(p.awake[h.id]||0)+'）':(p.legendOrbs||0)<1?'伝説の宝玉が必要':'解放できます';
-  return `<article class="legend-card ${open?'open':'locked'}">${open||owned?horseArt({...h,color:h.color||'#9f6b49'}):'<div class="legend-silhouette"></div>'}${open?'':'<span class="lock-icon"><span class="ui-ico ico-lock"></span></span>'}<b>${owned?esc(h.name):'？？？'}</b>${cardBadge(h)}<small>${esc(cond)}</small>${open&&wait?waitGauge(h.id):''}${open?`<button ${wait?'disabled':''} onclick="selectLegend('${h.id}')">配合相手を選ぶ</button>${wait?`<button onclick="shortenScreen('${h.id}')">待機を短縮</button>`:''}`:owned&&p.awake[h.id]===4&&(p.legendOrbs||0)>=1?`<button onclick="unlockLegend('${h.id}').then(()=>legendCatalogue(${page}))">伝説の宝玉で解放</button>`:''}</article>`}).join('');
+  return `<article class="legend-card ${open?'open':'locked'}">${open||owned?`<span class="card-art legend-art">${horseArt({...h,color:h.color||'#9f6b49'})}</span>`:'<div class="legend-silhouette"></div>'}${open?'':'<span class="lock-icon"><span class="ui-ico ico-lock"></span></span>'}<b>${owned?esc(h.name):'？？？'}</b>${cardBadge(h)}<small>${esc(cond)}</small>${open&&wait?waitGauge(h.id):''}${open?`<button ${wait?'disabled':''} onclick="selectLegend('${h.id}')">配合相手を選ぶ</button>${wait?`<button onclick="shortenScreen('${h.id}')">待機を短縮</button>`:''}`:owned&&p.awake[h.id]===4&&(p.legendOrbs||0)>=1?`<button onclick="unlockLegend('${h.id}').then(()=>legendCatalogue(${page}))">伝説の宝玉で解放</button>`:''}</article>`}).join('');
  facilityView('legend','LEGEND CATALOG',`<div class="legend-grid six">${cards||'<p>対象の株券がありません。</p>'}</div><div class="pager"><button ${page?'':'disabled'} onclick="legendCatalogue(${page-1})">◀</button><span>${page+1} / ${pages}</span><button ${page<pages-1?'':'disabled'} onclick="legendCatalogue(${page+1})">▶</button></div>`,'戻る');
 }
 let shortenPick={},shortenTab='cards';
@@ -3170,6 +3214,16 @@ function applyShorten(id){
 }
 // 株券：表示レアリティ（原作体系 N/R/SR/SSR/UR/UP/SSP）。内部ランクは変えない
 function displayRarity(h){return h.source?.[7]||['N','R','SR','SR','SSR','UR'][cardRank(h)]||'N'}
+// 株券の券面（原作様式：上部に名前帯、絵柄全面、左上に大きなレアリティ文字、レアリティ別の装飾枠）
+function cardMiniArt(h){
+ const a=horseLook(h),base=coatColor(a),hair=maneColor(a);
+ const socks=[0,1,2,3].map(n=>{const lv=(a[2]>>(2*n))&3,x=[37,73,122,139][n];return lv?`<rect x="${x}" y="${121-lv*4}" width="8" height="${lv*4}" fill="#efe6d2"/>`:''}).join('');
+ return `<svg class="mini-art" viewBox="0 0 190 130" aria-hidden="true"><g fill="${base}"><path d="M35 58 Q51 42 90 50 L110 45 132 18 145 13 156 23 172 26 172 38 151 43 141 40 130 67 124 81 87 84 60 80 45 73Z"/><path d="M56 70 66 78 55 102 44 121 36 121 46 99Z M72 75 81 79 88 103 80 122 72 122 79 103Z M111 72 121 71 132 98 130 121 121 121 122 100Z M123 67 133 64 147 89 154 116 146 119 138 95Z M39 56Q18 43 11 75 10 86 4 99 25 94 32 76 39 72 48 69Z M139 20 140 3 149 17 M151 19 157 7 159 23Z"/></g>${socks}<path d="M130 19 117 37 110 56 104 57 114 31 126 15Z" fill="${hair}"/>${a[1]>=160?'<ellipse cx="152" cy="24" rx="3" ry="6" fill="#f3eada"/>':a[1]>=64?'<ellipse cx="152" cy="22" rx="2.4" ry="3.4" fill="#f3eada"/>':''}<circle cx="156" cy="28" r="2" fill="#202020"/></svg>`
+}
+function cardFace(h,mini=false){
+ const r=displayRarity(h);
+ return `<span class="card-face rf-${r}"><span class="card-art">${mini?cardMiniArt(h):horseFigure(h)}</span><span class="card-rarity">${r}</span><b class="card-name">${esc(h.name)}</b></span>`
+}
 function cardHoldings(){return Object.values(state.progress.cards||{}).reduce((a,b)=>a+(b||0),0)}
 function cardCap(){const p=state.progress;p.cardCap??=Math.max(100,Math.ceil(cardHoldings()/10)*10);return p.cardCap}
 function cardLv(h){return Math.min(100,1+(state.progress.awake[h.id]||0)*25)}
@@ -3181,13 +3235,13 @@ function collectionGrid(){
  return `<div class="breed-toolbar"><button onclick="closeMenu();homeInfo('gacha')">株券ガチャ</button><button onclick="closeMenu();go('breed')">生産へ</button><span class="holdings">所持 ${cardHoldings()}/${cardCap()}</span><button onclick="expandCards()">所持枠拡張（馬封石5個）</button></div>
  <div class="row"><label>検索<input value="${esc(f.q)}" onchange="collectionFilter.q=this.value;refreshFeature('collection')" placeholder="名前・系統・脚質"></label><label>レアリティ<select onchange="collectionFilter.tier=this.value;refreshFeature('collection')"><option value="">すべて</option>${['N','R','SR','SSR','SSP','UP','UR'].map(v=>`<option ${f.tier===v?'selected':''}>${v}</option>`).join('')}</select></label><label>用途<select onchange="collectionFilter.use=this.value;refreshFeature('collection')">${[['','すべて'],['牡','種牡馬'],['牝','繁殖牝馬'],['partner','調教専用'],['legend','解放済みレジェンド']].map(([v,n])=>`<option value="${v}" ${f.use===v?'selected':''}>${n}</option>`).join('')}</select></label><label><input type="checkbox" ${f.owned?'checked':''} onchange="collectionFilter.owned=this.checked;refreshFeature('collection')">所持のみ</label></div>
  <p class="muted">収集 ${studs.filter(unlocked).length} / ${studs.length}種類　カードをタップすると詳細・合成・売却ができます。</p>
- <div class="stock-grid">${list.map(h=>`<button class="stock-cell ${unlocked(h)?'':'none'} r-${displayRarity(h)}" onclick="stockView('${h.id}')"><span class="r-label">${displayRarity(h)}</span>${awakeDots(p.awake[h.id]||0)}<b>${esc(h.name)}</b><small>${esc(h.sex)}・${esc(h.apt)}</small><em>×${p.cards[h.id]||0}</em></button>`).join('')}</div>`;
+ <div class="stock-grid">${list.map(h=>`<button class="stock-cell ${unlocked(h)?'':'none'} r-${displayRarity(h)}" onclick="stockView('${h.id}')">${cardFace(h,true)}<span class="cell-sub">${awakeDots(p.awake[h.id]||0)}<small>${esc(h.sex)}・${esc(h.apt)}</small><em>×${p.cards[h.id]||0}</em></span></button>`).join('')}</div>`;
 }
 async function expandCards(){const p=state.progress;if((p.gems||0)<5||!await askOwner('馬封石5個で所持枠を10拡張しますか？'))return;p.gems-=5;p.cardCap=cardCap()+10;save();refreshFeature('collection')}
 function stockDetail(id){
  const h=studs.find(v=>v.id===id);if(!h)return;const p=state.progress,x=h.source||[],a=p.awake[id]||0,owned=unlocked(h);
  const breedable=['牡','牝','牡・牝'].includes(h.sex);
- facilityView('stock',h.name,`<div class="stock-detail"><div class="stock-card r-${displayRarity(h)}">${horseArt({...h,color:h.color||'#9f6b49'})}<span class="r-label">${displayRarity(h)}</span><b>${esc(h.name)}</b>${awakeDots(a)}<small>Lv.${cardLv(h)} / 100</small></div>
+ facilityView('stock',h.name,`<div class="stock-detail"><div class="stock-card r-${displayRarity(h)}">${cardFace(h)}<div class="card-bars"><div class="cb-row"><span>覚醒数</span>${awakeDots(a)}${a<4?`<span class="cb-arrow">→</span><span class="cb-next">${awakeDots(a+1)}</span>`:''}</div><div class="cb-row"><span>Lv.${cardLv(h)}</span><span class="cb-bar"><i style="width:${cardLv(h)}%"></i></span><span>/ 100</span></div><div class="cb-row"><span>生産チャージ</span><span class="cb-bar charge"><i style="width:${Math.min(100,Math.floor(chargeOf(id)))}%"></i></span><span>${chargeOf(id)>=100?'MAX':Math.floor(chargeOf(id))+'%'}</span></div></div></div>
  <div><div class="stock-actions"><button ${owned&&breedable?'':'disabled'} onclick="stockToBreed('${id}')">生産</button><button ${owned&&ownerRank()>=3&&current()&&!partnerLocked(current())?'':'disabled'} onclick="assignPartner('${id}');gameNotice('${esc(h.name)}を調教パートナーに設定しました。')">調教</button><button onclick="this.closest('.stock-detail').querySelector('.stock-tree').hidden^=1">血統</button><button ${owned?'':'disabled'} onclick="mergeScreen('${id}')">合成</button><button ${(p.cards[id]||0)>=2?'':'disabled'} onclick="sellCard('${id}')">売却</button></div>
  <dl class="param-tab"><dt>性別</dt><dd>${esc(h.sex)}</dd><dt>系統</dt><dd>${esc(h.line)}</dd><dt>距離</dt><dd>${h.distance}m</dd><dt>馬場</dt><dd>${esc(h.apt)}</dd><dt>所持</dt><dd>${p.cards[id]||0}枚</dd><dt>生産チャージ</dt><dd>${chargeOf(id)>=100?'MAX':Math.floor(chargeOf(id))+'%'}</dd><dt>特殊脚質</dt><dd>${esc(x[3]||'―')}</dd><dt>シリーズスキル</dt><dd>${esc(x[4]||'―')}</dd><dt>レジェンド特性</dt><dd>${esc(x[5]||'―')}</dd><dt>P調教</dt><dd>${Object.entries(partnerEffects(h,a)).map(([k,v])=>statNames[k]+'＋'+v).join(' ／ ')}（${[1,2,3].map(n=>partnerFee(h,n)).join('/')}枚）</dd></dl>
  <div class="stock-tree" hidden>${Array.from({length:5},(_,i)=>`<p>${i+1}代　${(h.ancestry[i+1]||[]).map(esc).join(' ／ ')||'未登録'}</p>`).join('')}</div></div></div><button onclick="homeInfo('collection')">図鑑へ戻る</button>`,'閉じる');
@@ -3197,7 +3251,7 @@ const SELL_PRICE={N:50,R:100,SR:200,SSR:500,SSP:800,UP:1000,UR:1000};
 async function sellCard(id){const h=studs.find(v=>v.id===id),p=state.progress;if(!h||(p.cards[id]||0)<2)return;const price=SELL_PRICE[displayRarity(h)]||100;if(!await askOwner(h.name+'の重複株券を1枚、メダル'+price+'枚で売却しますか？'))return;p.cards[id]--;state.medals+=price;sfx('coin');save();stockView(id)}
 function mergeScreen(id){
  const h=studs.find(v=>v.id===id),p=state.progress;if(!h)return;const a=p.awake[id]||0,dup=Math.max(0,(p.cards[id]||0)-1);
- facilityView('merge','合成',`<div class="merge-view"><div class="stock-card r-${displayRarity(h)}"><span class="r-label">${displayRarity(h)}</span><b>${esc(h.name)}</b>${awakeDots(a)}<small>Lv.${cardLv(h)} → <b>${Math.min(100,cardLv(h)+(a<4?25:0))}</b></small><small>覚醒 ${a} → <b>${Math.min(4,a+1)}</b></small><small>P調教費 ${partnerFee(h,1)}枚</small>${chargeGauge(id)}</div><div><h3>素材（同じ株券）</h3><div class="mat-grid">${Array.from({length:Math.min(dup,12)},()=>`<div class="mat-cell on">${cardBadge(h)}<b>${esc(h.name)}</b></div>`).join('')||'<p>重複している株券がありません。</p>'}</div><button class="gold" ${a<4&&dup>0?'':'disabled'} onclick="awaken('${id}');mergeScreen('${id}')">合成する</button>${a>=4?'<p>最大覚醒です。</p>':''}</div></div><button onclick="stockView('${id}')">詳細へ戻る</button>`,'閉じる');
+ facilityView('merge','合成',`<div class="merge-view"><div class="stock-card r-${displayRarity(h)}">${cardFace(h)}<div class="card-bars"><div class="cb-row"><span>覚醒数</span>${awakeDots(a)}<span class="cb-arrow">→</span><span class="cb-next">${awakeDots(Math.min(4,a+1))}</span></div><div class="cb-row"><span>Lv.${cardLv(h)}</span><span class="cb-arrow">→</span><b>Lv.${Math.min(100,cardLv(h)+(a<4?25:0))}</b></div><div class="cb-row"><span>P調教費</span><b>${partnerFee(h,1)}枚</b></div></div>${chargeGauge(id)}</div><div><h3>素材（同じ株券）</h3><div class="mat-grid">${Array.from({length:Math.min(dup,12)},()=>`<div class="mat-cell on">${cardBadge(h)}<b>${esc(h.name)}</b></div>`).join('')||'<p>重複している株券がありません。</p>'}</div><button class="gold" ${a<4&&dup>0?'':'disabled'} onclick="awaken('${id}');mergeScreen('${id}')">合成する</button>${a>=4?'<p>最大覚醒です。</p>':''}</div></div><button onclick="stockView('${id}')">詳細へ戻る</button>`,'閉じる');
 }
 
 /* ===== 第13弾：監査§3（調教・飼葉・トレセン・パートナー・農園・神社） ===== */
