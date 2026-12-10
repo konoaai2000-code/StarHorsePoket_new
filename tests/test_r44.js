@@ -29,7 +29,7 @@ async function boot(url){
 (async()=>{
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
-  check(html.includes('Ver.4.3.36'),'static: version 4.3.36');
+  check(html.includes('Ver.4.3.37'),'static: version 4.3.37');
   check(html.includes('function mountFoalH3D'),'static: mountFoalH3D');
   check((html.match(/data-h3d-birth/g)||[]).length>=2,'static: birth canvases (cut + naming)');
   check(html.includes('filmStages'),'static: film stage lifecycle');

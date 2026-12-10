@@ -29,7 +29,7 @@ async function boot(url){
 (async()=>{
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
-  check(html.includes('Ver.4.3.36'),'static: version 4.3.36');
+  check(html.includes('Ver.4.3.37'),'static: version 4.3.37');
   check(html.includes('id="track3d"'),'static: track3d canvas in race dialog');
   check(html.includes('function raceGL('),'static: raceGL');
   check(html.includes('function stopRaceGL('),'static: stopRaceGL');

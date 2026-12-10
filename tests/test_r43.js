@@ -36,7 +36,7 @@ async function toHome(window,doc){
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
   const h3d=fs.readFileSync(__dirname+'/../assets/js/horse3d.js','utf8');
   // ---------- static ----------
-  check(html.includes('Ver.4.3.36'),'static: version 4.3.36');
+  check(html.includes('Ver.4.3.37'),'static: version 4.3.37');
   check(html.includes('assets/js/horse3d.js'),'static: horse3d.js script tag');
   check(html.includes('data-h3d-stage'),'static: stable stage canvas hook');
   check(html.includes('function initStableH3D'),'static: initStableH3D');
