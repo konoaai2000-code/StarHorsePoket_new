@@ -251,7 +251,8 @@ class Geo {
     this.tri(a, b, cc); this.tri(a, cc, d);
   }
   // ロフト：stations = [{p:[x,y,z], rx, rz}] 断面楕円を繋ぐ。colorFn(ringT, theta, point) -> [r,g,b,gloss?]
-  loft(stations, radial, colorFn, capStart = true, capEnd = true) {
+  // power: 断面のスーパー楕円指数（2=楕円、大きいほど角が張って量感が出る。胴体用）
+  loft(stations, radial, colorFn, capStart = true, capEnd = true, power = 2) {
     const S = stations.length, base = this.n;
     const rings = [];
     for (let i = 0; i < S; i++) {
@@ -265,12 +266,16 @@ class Geo {
       const ul = Math.hypot(ux, uy, uz) || 1; ux/=ul; uy/=ul; uz/=ul;
       const vx = ty*uz - tz*uy, vy = tz*ux - tx*uz, vz = tx*uy - ty*ux;
       const ring = [];
+      const pw = power || 2;
+      const sa = a => { const s = a < 0 ? -1 : 1; return s * Math.pow(Math.abs(a), 2 / pw); };
+      const sn = a => { const s = a < 0 ? -1 : 1; return s * Math.pow(Math.abs(a), pw - 1); };
       for (let j = 0; j < radial; j++) {
         const th = j / radial * Math.PI * 2, co = Math.cos(th), si = Math.sin(th);
-        const ox = ux*co*st.rx + vx*si*st.rz, oy = uy*co*st.rx + vy*si*st.rz, oz = uz*co*st.rx + vz*si*st.rz;
+        const ca = sa(co), sb = sa(si);
+        const ox = ux*ca*st.rx + vx*sb*st.rz, oy = uy*ca*st.rx + vy*sb*st.rz, oz = uz*ca*st.rx + vz*sb*st.rz;
         const p = [st.p[0]+ox, st.p[1]+oy, st.p[2]+oz];
-        // 楕円断面の法線：u方向成分 co/rx、v方向成分 si/rz の合成
-        const nrm = norm3([ux*co/st.rx + vx*si/st.rz, uy*co/st.rx + vy*si/st.rz, uz*co/st.rx + vz*si/st.rz]);
+        // 断面の法線：スーパー楕円の勾配（u方向成分 sn(co)/rx、v方向成分 sn(si)/rz の合成）
+        const nrm = norm3([ux*sn(co)/st.rx + vx*sn(si)/st.rz, uy*sn(co)/st.rx + vy*sn(si)/st.rz, uz*sn(co)/st.rx + vz*sn(si)/st.rz]);
         const c = colorFn(i/(S-1), th, p);
         ring.push(this.vert(p, nrm, c, c[3] || 0));
       }
@@ -354,8 +359,9 @@ function coatShadeFn(g, baseHex, opts = {}) {
     const top = Math.sin(th); // 横向き断面では sin が上方向成分
     let c = mixRGB(base, top > 0 ? mixRGB(base, [1, 0.99, 0.96], 0.10) : pale, Math.abs(top) * (top > 0 ? 0.55 : 0.42));
     if (opts.legGrad) c = mixRGB(c, dark, t * 0.30);
+    if (opts.ao && p && p[1] < 1.18) c = mixRGB(c, dark, Math.min(0.30, (1.18 - p[1]) * 0.40)); // 腹下の陰り（量感付け）
     const mottle = 1 + 0.028 * Math.sin(t * 21 + seed * 9.0) + 0.02 * Math.sin(th * 3 + seed * 5.0);
-    return [Math.min(1, c[0]*mottle), Math.min(1, c[1]*mottle), Math.min(1, c[2]*mottle), opts.gloss != null ? opts.gloss : 0.38];
+    return [Math.min(1, c[0]*mottle), Math.min(1, c[1]*mottle), Math.min(1, c[2]*mottle), opts.gloss != null ? opts.gloss : 0.50];
   };
 }
 function flatFn(hex, gloss = 0.2) { const c = hexRGB(hex); return () => [c[0], c[1], c[2], gloss]; }
@@ -374,14 +380,16 @@ function buildRig(g, foal = false) {
   const sx = x => x * L * (foal ? 0.985 : 1);
   const rig = { key, genes: g.slice(), foal, L };
 
-  /* ---- 胴体 ---- */
+  /* ---- 胴体（ラウンド46作り直し：背線＝き甲→僅かな窪み→丸い腰、断面はスーパー楕円で量感） ---- */
   const torsoRows = [
-    [-1.14,1.38,.085,.115],[-1.08,1.40,.20,.24],[-.99,1.42,.315,.345],[-.86,1.43,.375,.415],
-    [-.64,1.435,.395,.43],[-.40,1.42,.35,.365],[-.16,1.385,.375,.385],[.08,1.385,.395,.415],
-    [.30,1.43,.365,.435],[.47,1.51,.315,.40],[.58,1.63,.255,.345]
+    [-1.16,1.40,.07,.10],[-1.10,1.42,.17,.21],[-1.00,1.45,.27,.315],[-.88,1.47,.325,.385],
+    [-.70,1.465,.365,.415],[-.48,1.45,.345,.385],[-.24,1.43,.34,.38],[.00,1.425,.365,.40],
+    [.22,1.44,.37,.435],[.38,1.47,.335,.415],[.52,1.52,.28,.38],[.62,1.58,.21,.30],[.66,1.50,.14,.22]
   ].map(([x, y, w, h]) => [sx(x), y, w * (x < .57 ? mass : 1) * fs, h * (foal ? 0.96 : 1)]);
   const bodyGeo = new Geo();
-  bodyGeo.loft(stations(torsoRows), 16, coatShadeFn(g, coat, { tag: 'body' }));
+  bodyGeo.loft(stations(torsoRows), 18, coatShadeFn(g, coat, { tag: 'body', ao: true }), true, true, 2.6);
+  // 首の付け根と胸の継ぎ目を消すブレンド量感（平たく・深く埋める。球として飛び出さない寸法）
+  bodyGeo.sphere(sx(0.47), 1.45, 0, 0.24, 0.26, 0.22, coatC, 0.5, 12, 10);
   rig.body = bodyGeo;
 
   /* ---- 頸＋頭（ピボットで回るグループ） ---- */
@@ -392,44 +400,59 @@ function buildRig(g, foal = false) {
     const px = neckPivot[0], py = neckPivot[1];
     return [px + (sx(x) - px) * headK, py + (y - py) * headK];
   };
+  /* ラウンド46作り直し：中心線をアーチさせ（付け根は胸に深く、クレストが張り、喉が締まる）、
+   * 頭部は頬・眼の稜線・鼻梁・口元まで断面プロファイルで造形する。本家寄せ：頭は大きめ、首は太く短め。 */
   const neckRowsRaw = [
-    [.44,1.47,.30,.36],[.58,1.63,.255,.345],[.68,1.79,.215,.295],[.79,1.97,.175,.245],
-    [.90,2.12,.155,.19],[1.00,2.235,.145,.15],[1.10,2.28,.145,.14],[1.21,2.245,.168,.175],
-    [1.315,2.185,.128,.138],[1.415,2.095,.098,.098],[1.52,2.03,.098,.078],[1.585,2.015,.076,.054]
+    [.30,1.40,.20,.315],[.42,1.52,.185,.30],[.51,1.63,.168,.29],[.61,1.78,.152,.262],
+    [.70,1.91,.14,.235],[.79,2.02,.13,.212],[.88,2.12,.122,.192],[.96,2.20,.115,.175],
+    [1.03,2.26,.118,.172],[1.10,2.29,.128,.176],[1.20,2.305,.118,.160],[1.32,2.285,.10,.134],
+    [1.44,2.245,.086,.114],[1.54,2.185,.08,.104],[1.62,2.14,.076,.094],[1.68,2.10,.060,.074]
   ];
   const neckRows = neckRowsRaw.map(([x, y, w, h]) => { const [X, Y] = hp(x, y); return [X, Y, w * headK * (foal ? 0.97 : 1), h * headK]; });
   const neckGeo = new Geo();
   const coatFnNeck = coatShadeFn(g, coat, { tag: 'neck' });
-  neckGeo.loft(stations(neckRows), 14, (t, th, p) => {
+  neckGeo.loft(stations(neckRows), 16, (t, th, p) => {
     // 口元はやや灰けて暗く
-    if (t > 0.86) { const c = coatFnNeck(t, th, p); const m = mixRGB([c[0], c[1], c[2]], [0.36, 0.30, 0.26], (t - 0.86) * 2.4); return [m[0], m[1], m[2], 0.5]; }
+    if (t > 0.88) { const c = coatFnNeck(t, th, p); const m = mixRGB([c[0], c[1], c[2]], [0.36, 0.30, 0.26], (t - 0.88) * 2.6); return [m[0], m[1], m[2], 0.55]; }
     return coatFnNeck(t, th, p);
-  });
-  // 鼻孔
+  }, false, true); // 付け根キャップは胴体内に隠れる前提で描かない（正面で円盤が見える事故防止）
+  // 頬・顎の量感（球を頬位置に埋めて輪郭を作る）
+  { const [jx, jy] = hp(1.05, 2.21); neckGeo.sphere(jx, jy, 0, 0.090 * headK, 0.082 * headK, 0.108 * headK, coatC, 0.5, 10, 8); }
+  // 鼻孔（口元の両側に窪みとして読める暗部）
   for (const s of [-1, 1]) {
-    const [nx, ny] = hp(1.545, 2.045);
-    neckGeo.loft([{ p: [nx - 0.018, ny + 0.004, s * 0.088], rx: 0.006, rz: 0.009 }, { p: [nx + 0.012, ny - 0.004, s * 0.094], rx: 0.010, rz: 0.016 }, { p: [nx + 0.026, ny - 0.002, s * 0.082], rx: 0.005, rz: 0.008 }], 6, flatFn('#2c2320', 0.6));
+    const [nx, ny] = hp(1.615, 2.155);
+    neckGeo.loft([{ p: [nx - 0.020, ny + 0.006, s * 0.062], rx: 0.006, rz: 0.010 }, { p: [nx + 0.014, ny - 0.004, s * 0.070], rx: 0.011, rz: 0.017 }, { p: [nx + 0.030, ny - 0.002, s * 0.058], rx: 0.005, rz: 0.008 }], 6, flatFn('#2c2320', 0.6));
   }
-  // たてがみ：頸の稜線に沿う房（右側に垂れる）
-  const maneLen = (0.16 + g[8] / 760) * (foal ? 0.8 : 1);
-  const crest = [[1.10,2.40],[.97,2.30],[.84,2.17],[.71,2.03],[.59,1.91],[.50,1.845]].map(([x, y]) => hp(x, y));
-  const hairFn = (t, th, p) => { const c = mixRGB(hairC, [0, 0, 0], t * 0.25); return [c[0], c[1], c[2], 0.16]; };
-  for (let i = 0; i < crest.length - 1; i++) {
-    const [x0, y0] = crest[i], [x1, y1] = crest[i + 1];
-    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, len = maneLen * (0.85 + 0.3 * hash01(key + 'mane' + i));
+  // クレスト（首の背側稜線）：中心線＋背側オフセットで稜線点列を作る
+  const crestPts = neckRows.slice(0, 9).map((r, i, arr) => {
+    const prev = arr[Math.max(0, i - 1)], next = arr[Math.min(arr.length - 1, i + 1)];
+    let tx = next[0] - prev[0], ty = next[1] - prev[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+    let vx = -ty, vy = tx; if (vy < 0) { vx = -vx; vy = -vy; }
+    return [r[0] + vx * r[3] * 0.94, r[1] + vy * r[3] * 0.94];
+  });
+  const hairFn = (t, th, p) => { const c = mixRGB(hairC, [0.10, 0.08, 0.07], 0.30 + t * 0.20); return [c[0], c[1], c[2], 0.30]; };
+  // クレストの下地（細い稜線ストリップ：首とたてがみの継ぎ目を消す）
+  neckGeo.loft(crestPts.slice(1, 8).map(([x, y]) => ({ p: [x, y, 0.006], rx: 0.020, rz: 0.036 })), 6, hairFn);
+  // たてがみ：稜線に沿う房（右側に垂れる、量感を持たせる）
+  const maneLen = (0.22 + g[8] / 1400) * (foal ? 0.8 : 1);
+  for (let i = 0; i < 7; i++) {
+    const f = i / 6, fi = f * (crestPts.length - 3) + 1, i0 = Math.floor(fi), fr = fi - i0;
+    const a = crestPts[i0], b = crestPts[Math.min(crestPts.length - 1, i0 + 1)];
+    const cx = a[0] + (b[0] - a[0]) * fr, cy = a[1] + (b[1] - a[1]) * fr;
+    const len = maneLen * (0.88 + 0.28 * hash01(key + 'mane' + i)) * (0.82 + 0.30 * Math.sin(f * Math.PI));
     neckGeo.loft([
-      { p: [x0, y0, 0.012], rx: 0.020, rz: 0.052 },
-      { p: [mx - 0.012, my - len * 0.55, 0.045], rx: 0.016, rz: 0.044 },
-      { p: [mx - 0.028, my - len, 0.052], rx: 0.004, rz: 0.010 }
-    ], 6, hairFn);
+      { p: [cx, cy, 0.012], rx: 0.042, rz: 0.075 },
+      { p: [cx - 0.022, cy - len * 0.55, 0.060], rx: 0.034, rz: 0.062 },
+      { p: [cx - 0.048, cy - len, 0.066], rx: 0.006, rz: 0.012 }
+    ], 7, hairFn);
   }
   // 前髪
-  { const [fx, fy] = hp(1.065, 2.435);
-    neckGeo.loft([{ p: [fx, fy, 0], rx: 0.055, rz: 0.030 }, { p: [fx + 0.015, fy - maneLen * 0.62, 0.018], rx: 0.034, rz: 0.008 }], 6, hairFn); }
+  { const [fx, fy] = crestPts[crestPts.length - 1];
+    neckGeo.loft([{ p: [fx, fy, 0], rx: 0.052, rz: 0.030 }, { p: [fx + 0.045, fy - maneLen * 0.55, 0.016], rx: 0.030, rz: 0.009 }], 6, hairFn); }
   // 星・流星（顔の前面に沿う薄いパッチ）
   if (g[1] >= 64) {
     const blaze = g[1] >= 160;
-    const p0 = hp(1.185, 2.415), p1 = hp(1.315, 2.315), p2 = hp(blaze ? 1.50 : 1.335, blaze ? 2.155 : 2.295);
+    const p0 = hp(1.14, 2.41), p1 = hp(1.34, 2.325), p2 = hp(blaze ? 1.58 : 1.38, blaze ? 2.19 : 2.30);
     const white = [0.945, 0.918, 0.855];
     neckGeo.loft([
       { p: [p0[0], p0[1], 0], rx: blaze ? 0.016 : 0.030, rz: 0.006 },
@@ -440,53 +463,83 @@ function buildRig(g, foal = false) {
   rig.neckHead = neckGeo;
 
   /* ---- 耳（独立パーツ：瞬きならぬ耳の動き用） ---- */
-  rig.earBase = [hp(1.045, 2.365), hp(1.045, 2.365)]; // [左, 右] の付け根（x,y は hp 済み、z は符号で付ける）
+  rig.earBase = [hp(1.06, 2.385), hp(1.06, 2.385)]; // [左, 右] の付け根（x,y は hp 済み、z は符号で付ける）
   const earGeo = new Geo();
-  earGeo.loft([{ p: [0, 0, 0], rx: 0.052, rz: 0.058 }, { p: [0.004, 0.105, 0.012], rx: 0.040, rz: 0.042 }, { p: [0.030, 0.215, 0.028], rx: 0.006, rz: 0.008 }], 8, coatShadeFn(g, coat, { tag: 'ear' }));
-  earGeo.loft([{ p: [0.020, 0.018, 0], rx: 0.026, rz: 0.036 }, { p: [0.026, 0.100, 0.010], rx: 0.016, rz: 0.024 }, { p: [0.038, 0.185, 0.024], rx: 0.003, rz: 0.005 }], 6, flatFn('#7a5a4c', 0.25));
+  earGeo.loft([{ p: [0, 0, 0], rx: 0.058, rz: 0.052 }, { p: [0.006, 0.115, 0.010], rx: 0.043, rz: 0.040 }, { p: [0.032, 0.225, 0.024], rx: 0.005, rz: 0.007 }], 8, coatShadeFn(g, coat, { tag: 'ear' }));
+  earGeo.loft([{ p: [0.022, 0.02, 0], rx: 0.027, rz: 0.034 }, { p: [0.028, 0.105, 0.008], rx: 0.017, rz: 0.023 }, { p: [0.040, 0.19, 0.02], rx: 0.003, rz: 0.005 }], 6, flatFn('#7a5a4c', 0.25));
   rig.ear = earGeo;
   /* ---- 目（瞬き用に独立・原点中心） ---- */
   const eyeGeo = new Geo();
-  eyeGeo.sphere(0, 0, 0, 0.031, 0.035, 0.021, [0.075, 0.055, 0.045], 1.0, 10, 8);
-  // ハイライト側の艶を保つため小さな明部はシェーダのスペキュラに任せる
+  eyeGeo.sphere(0, 0, 0, 0.034, 0.037, 0.023, [0.075, 0.055, 0.045], 1.0, 10, 8);
+  eyeGeo.sphere(0.010, 0.013, 0.017, 0.0075, 0.0075, 0.0075, [0.96, 0.98, 1.0], 1.0, 6, 5); // 瞳のハイライト（+z側のみ表面に出る）
   rig.eye = eyeGeo;
-  rig.eyePos = [hp(1.185, 2.275), hp(1.185, 2.275)];
-  rig.eyeZ = 0.148 * headK;
+  rig.eyePos = [hp(1.215, 2.325), hp(1.215, 2.325)];
+  rig.eyeZ = 0.128 * headK;
 
-  /* ---- 脚（4本×3節） ---- */
+  /* ---- 脚（4本×3節。ラウンド46作り直し：上腕/腿の量感→膝・飛節→細い管→球節→傾いた繋→広い蹄、のメリハリ） ---- */
   rig.legs = [];
   for (let n = 0; n < 4; n++) {
     const rear = n < 2, side = n % 2 ? 1 : -1;
-    const ax = sx(rear ? -0.74 : 0.50), ay = rear ? 1.36 : 1.32, az = side * (rear ? 0.21 : 0.20);
-    let L1 = (rear ? 0.66 : 0.62) * legScale, L2 = 0.52 * legScale, L3 = 0.135;
-    const total = L1 + L2 + L3, k = ay / total; L1 *= k; L2 *= k; // 接地を保証する正規化
-    const thick = foal ? 0.80 : 1;
+    const ax = sx(rear ? -0.80 : 0.46), ay = rear ? 1.34 : 1.30, az = side * (rear ? 0.225 : 0.215);
+    let L1 = (rear ? 0.64 : 0.60) * legScale, L2 = 0.50 * legScale, L3 = 0.20;
+    const total = L1 + L2 + L3, k = ay / total; L1 *= k; L2 *= k; L3 *= k; // 接地を保証する正規化（3節とも）
+    const thick = foal ? 0.82 : 1;
     const sock = (g[2] >> (2 * n)) & 3;
+    const legFn = tag => coatShadeFn(g, coat, { tag, legGrad: true });
     const upper = new Geo();
-    if (rear) upper.loft([{ p: [0, 0, 0], rx: 0.185 * thick, rz: 0.225 * thick }, { p: [-0.085, -L1 * 0.48, 0], rx: 0.148 * thick, rz: 0.185 * thick }, { p: [-0.155, -L1, 0], rx: 0.072 * thick, rz: 0.088 * thick }], 10, coatShadeFn(g, coat, { tag: 'leg' + n, legGrad: true }));
-    else upper.loft([{ p: [0, 0, 0], rx: 0.140 * thick, rz: 0.160 * thick }, { p: [0.018, -L1 * 0.52, 0], rx: 0.102 * thick, rz: 0.122 * thick }, { p: [0.030, -L1, 0], rx: 0.070 * thick, rz: 0.080 * thick }], 10, coatShadeFn(g, coat, { tag: 'leg' + n, legGrad: true }));
+    if (rear) upper.loft([
+      { p: [0, 0, 0], rx: 0.150 * thick, rz: 0.210 * thick },
+      { p: [-0.060, -L1 * 0.35, 0], rx: 0.120 * thick, rz: 0.165 * thick },
+      { p: [-0.130, -L1 * 0.70, 0], rx: 0.082 * thick, rz: 0.108 * thick },
+      { p: [-0.170, -L1, 0], rx: 0.058 * thick, rz: 0.070 * thick }
+    ], 12, legFn('leg' + n));
+    else upper.loft([
+      { p: [0, 0, 0], rx: 0.105 * thick, rz: 0.150 * thick },
+      { p: [0.010, -L1 * 0.45, 0], rx: 0.088 * thick, rz: 0.118 * thick },
+      { p: [0.020, -L1 * 0.80, 0], rx: 0.068 * thick, rz: 0.088 * thick },
+      { p: [0.030, -L1, 0], rx: 0.058 * thick, rz: 0.072 * thick }
+    ], 12, legFn('leg' + n));
+    const knee = rear ? [-0.170, -L1, 0] : [0.030, -L1, 0];
     const cannon = new Geo();
     const sockFn = (t, th, p) => {
       if (sock && t > 1 - sock * 0.30) return [0.937, 0.906, 0.835, 0.30];
-      return coatShadeFn(g, coat, { tag: 'can' + n, legGrad: true })(t, th, p);
+      return legFn('can' + n)(t, th, p);
     };
-    cannon.loft([{ p: [0, 0, 0], rx: 0.060 * thick, rz: 0.068 * thick }, { p: [0.004, -L2 * 0.55, 0], rx: 0.044 * thick, rz: 0.050 * thick }, { p: [0.008, -L2, 0], rx: 0.039 * thick, rz: 0.044 * thick }], 8, sockFn);
+    if (rear) cannon.loft([
+      { p: [0, 0, 0], rx: 0.050 * thick, rz: 0.060 * thick },
+      { p: [0.030, -L2 * 0.50, 0], rx: 0.045 * thick, rz: 0.052 * thick },
+      { p: [0.055, -L2, 0], rx: 0.046 * thick, rz: 0.055 * thick }
+    ], 10, sockFn);
+    else cannon.loft([
+      { p: [0, 0, 0], rx: 0.052 * thick, rz: 0.062 * thick },
+      { p: [0.002, -L2 * 0.50, 0], rx: 0.046 * thick, rz: 0.054 * thick },
+      { p: [0.006, -L2, 0], rx: 0.046 * thick, rz: 0.056 * thick }
+    ], 10, sockFn);
+    const ankle = rear ? [0.055, -L2, 0] : [0.006, -L2, 0];
     const hoofG = new Geo();
-    hoofG.loft([{ p: [0, 0, 0], rx: 0.040 * thick, rz: 0.043 * thick }, { p: [0.020, -L3 * 0.55, 0], rx: 0.042 * thick, rz: 0.040 * thick }], 8, sock ? (t, th, p) => t < 0.4 ? [0.937, 0.906, 0.835, 0.30] : coatShadeFn(g, coat, { tag: 'pas' + n })(t, th, p) : coatShadeFn(g, coat, { tag: 'pas' + n }));
-    hoofG.loft([{ p: [0.020, -L3 * 0.55, 0], rx: 0.044 * thick, rz: 0.042 * thick }, { p: [0.034, -L3 * 0.92, 0], rx: 0.052 * thick, rz: 0.038 * thick }, { p: [0.038, -L3, 0], rx: 0.050 * thick, rz: 0.030 * thick }], 8, flatFn('#453c34', 0.55));
-    rig.legs.push({ rear, side, attach: [ax, ay, az], L1, L2, L3, upper, cannon, hoof: hoofG });
+    const pasFn = (t, th, p) => sock ? [0.937, 0.906, 0.835, 0.30] : coatShadeFn(g, coat, { tag: 'pas' + n })(t, th, p);
+    hoofG.loft([
+      { p: [0, 0, 0], rx: 0.044 * thick, rz: 0.052 * thick },
+      { p: [0.016, -L3 * 0.42, 0], rx: 0.046 * thick, rz: 0.054 * thick }
+    ], 10, pasFn);
+    hoofG.loft([
+      { p: [0.016, -L3 * 0.42, 0], rx: 0.058 * thick, rz: 0.062 * thick },
+      { p: [0.024, -L3 * 0.78, 0], rx: 0.062 * thick, rz: 0.060 * thick },
+      { p: [0.026, -L3, 0], rx: 0.058 * thick, rz: 0.052 * thick }
+    ], 10, flatFn('#453c34', 0.55));
+    rig.legs.push({ rear, side, attach: [ax, ay, az], L1, L2, L3, upper, cannon, hoof: hoofG, knee, ankle });
   }
 
-  /* ---- 尾（3節） ---- */
-  rig.tailBase = [sx(-1.10), 1.615, 0];
-  const th = (0.72 + g[9] / 300) * (foal ? 0.8 : 1), tl = 0.80 + g[9] / 900;
+  /* ---- 尾（3節。ラウンド46作り直し：付け根細→中ほど太→先細りの滑らかな房。旧版は下ほど太くなる団子状だった） ---- */
+  rig.tailBase = [sx(-1.13), 1.66, 0];
+  const th = (0.78 + g[9] / 320) * (foal ? 0.82 : 1), tl = 0.86 + g[9] / 800;
   rig.tailSegs = [];
-  let segLen = [0.36, 0.34, 0.32];
+  const segLens = [0.40, 0.38, 0.36], segEnds = [-0.10, -0.13, -0.10], segR = [[0.100, 0.128], [0.128, 0.104], [0.104, 0.034]];
   for (let s = 0; s < 3; s++) {
-    const tg = new Geo(), sl = segLen[s] * tl;
-    const r0 = [0.082, 0.105, 0.115][s] * th, r1 = [0.105, 0.115, 0.030][s] * th;
-    tg.loft([{ p: [0, 0, 0], rx: r0, rz: r0 * 1.15 }, { p: [-0.035, -sl * 0.55, 0], rx: (r0 + r1) / 2, rz: (r0 + r1) / 2 * 1.2 }, { p: [-0.075, -sl, 0], rx: r1, rz: r1 * 1.1 }], 8, (t, th2, p) => { const c = mixRGB(hairC, [0, 0, 0], t * 0.2 + s * 0.06); return [c[0], c[1], c[2], 0.16]; });
-    rig.tailSegs.push({ geo: tg, len: sl });
+    const tg = new Geo(), sl = segLens[s] * tl, ex = segEnds[s];
+    const r0 = segR[s][0] * th, r1 = segR[s][1] * th;
+    tg.loft([{ p: [0, 0, 0], rx: r0, rz: r0 * 1.12 }, { p: [ex * 0.5, -sl * 0.52, 0], rx: (r0 + r1) / 2, rz: (r0 + r1) / 2 * 1.15 }, { p: [ex, -sl, 0], rx: r1, rz: r1 * 1.1 }], 10, (t, th2, p) => { const c = mixRGB(hairC, [0, 0, 0], t * 0.18 + s * 0.05); return [c[0], c[1], c[2], 0.30]; });
+    rig.tailSegs.push({ geo: tg, len: sl, end: [ex, -sl, 0] });
   }
   rig.neckGenePitch = (g[7] - 128) / 65 * Math.PI / 180 * 2.2;
   if (rigCache.size >= 28) rigCache.delete(rigCache.keys().next().value);
@@ -534,11 +587,11 @@ function rigMatrices(rig, pose) {
     const hipM = M4.mul(bodyFull, M4.trans(I, leg.attach[0], leg.attach[1], leg.attach[2]));
     const upM = M4.mul(hipM, M4.compose(0, 0, 0, 0, 0, lp.swing, 1, 1, 1));
     out.push({ geo: leg.upper, m: upM });
-    const kneeLocal = leg.rear ? [-0.155, -leg.L1, 0] : [0.030, -leg.L1, 0];
+    const kneeLocal = leg.knee || (leg.rear ? [-0.155, -leg.L1, 0] : [0.030, -leg.L1, 0]);
     let canM = M4.mul(upM, M4.trans(I, kneeLocal[0], kneeLocal[1], 0));
     canM = M4.mul(canM, M4.compose(0, 0, 0, 0, 0, lp.bend, 1, 1, 1));
     out.push({ geo: leg.cannon, m: canM });
-    let hoofM = M4.mul(canM, M4.trans(I, 0.008, -leg.L2, 0));
+    let hoofM = M4.mul(canM, M4.trans(I, leg.ankle ? leg.ankle[0] : 0.008, leg.ankle ? leg.ankle[1] : -leg.L2, 0));
     hoofM = M4.mul(hoofM, M4.compose(0, 0, 0, 0, 0, (lp.lift || 0), 1, 1, 1));
     out.push({ geo: leg.hoof, m: hoofM });
   }
@@ -548,7 +601,7 @@ function rigMatrices(rig, pose) {
   for (let s = 0; s < 3; s++) {
     tailM = M4.mul(tailM, M4.compose(0, 0, 0, (pose.tailSide || 0) * (s + 1) * 0.4, 0, tailAngles[s], 1, 1, 1));
     out.push({ geo: rig.tailSegs[s].geo, m: tailM });
-    tailM = M4.mul(tailM, M4.trans(I, -0.075, -rig.tailSegs[s].len, 0));
+    tailM = M4.mul(tailM, M4.trans(I, rig.tailSegs[s].end ? rig.tailSegs[s].end[0] : -0.075, rig.tailSegs[s].end ? rig.tailSegs[s].end[1] : -rig.tailSegs[s].len, 0));
   }
   return out;
 }
@@ -681,6 +734,8 @@ class Stage {
     });
     const up = e => { if (this._drag && this._drag.moved < 6 && this.onTap) this.onTap(e); this._drag = null; };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', () => { this._drag = null; });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.stop(); if (this.onError) this.onError(new Error('webgl context lost')); });
+    this.onError = null; this.onFirstFrame = null; this._framed = false;
   }
   mesh(geo) {
     let m = this.meshes.get(geo);
@@ -700,6 +755,16 @@ class Stage {
     if (!this.running) return;
     if (!this.canvas.isConnected) { this.stop(); return; } // 画面遷移で取り外されたら自動停止
     if (document.hidden) { this.raf = requestAnimationFrame(t => this.frame(t)); return; }
+    try { this.drawFrame(now); }
+    catch (err) { // 描画例外でループを止め、呼び出し側の2Dフォールバックに切り替える（通知を先に確実に届ける）
+      if (this.onError) this.onError(err);
+      this.stop();
+      return;
+    }
+    if (!this._framed) { this._framed = true; if (this.onFirstFrame) this.onFirstFrame(); }
+    this.raf = requestAnimationFrame(t2 => this.frame(t2));
+  }
+  drawFrame(now) {
     const r = this.renderer;
     r.resize();
     const [w, h] = [this.canvas.width, this.canvas.height];
@@ -709,6 +774,8 @@ class Stage {
     const vp = M4.mul(proj, view);
     const t = (now - this.t0) / 1000;
     r.clear(null);
+    // 地面の大きな柔らかい陰り（接地感。馬が背景に浮いて見えるのを防ぐ）
+    r.drawShadow(M4.compose(0, 0.004, 0, 0, 0, 0, 3.3, 1, 2.1), vp, 0.15);
     for (const horse of this.horses) {
       const rig = horse.rig;
       let pose, bob = 0, pitch = 0;
@@ -721,7 +788,6 @@ class Stage {
       r.drawShadow(M4.compose(horse.x, 0.012, horse.z, 0, horse.yaw, 0, 1.55 * horse.scale, 1, 0.62 * horse.scale), vp, 0.30);
       for (const item of rigMatrices(rig, pose)) r.draw(this.mesh(item.geo), M4.mul(base, item.m), vp, eye);
     }
-    this.raf = requestAnimationFrame(t2 => this.frame(t2));
   }
   start() { if (this.running) return; this.running = true; this.t0 = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); }
   stop() { this.running = false; cancelAnimationFrame(this.raf); }

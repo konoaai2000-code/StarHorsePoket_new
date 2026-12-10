@@ -35,7 +35,7 @@ async function toHome(window,doc){
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
   // ---------- static ----------
-  check(html.includes('Ver.4.3.36'),'static: version 4.3.36');
+  check(html.includes('Ver.4.3.37'),'static: version 4.3.37');
   for(const fn of ['buildLegs','posedLegs','ellipsoidTemplate','shadeOf','cardFace','cardMiniArt'])
     check(html.includes('function '+fn),'static: function '+fn);
   check(html.includes('posedLegsCache'),'static: posed legs cache');
