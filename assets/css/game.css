@@ -1084,3 +1084,20 @@ p.sec-bubble:after{content:"";position:absolute;left:-9px;top:24.5px;border:7px 
 .jp-amount{font-size:clamp(30px,7vw,72px);font-weight:900;line-height:1.1;background:linear-gradient(180deg,#ffffff,#c9d4e2 45%,#7f8ea3 55%,#e8eef6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .jp-amount small{font-size:.42em;margin-left:.25em}
 .jp-hint{color:#dfe6ee;font-size:12px;margin:4px 0 0}
+
+/* ===== 全面3D表示（horse3d.js / WebGL） ===== */
+.h3d-view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.h3d-view:active{cursor:grabbing}
+.horse-stage.h3d-on>.equine-model{display:none}
+.horse-stage.h3d-on .horse-inspect{display:none}
+.h3d-fill{position:relative;overflow:hidden}
+.h3d-fill>.h3d-view{position:absolute;inset:0}
+.h3d-fill.h3d-on>.equine-model{display:none}
+/* 生産3D（ラウンド44） */
+.cut-foal.h3d-fill{width:min(320px,72vw);margin:0 auto;aspect-ratio:1.23}
+.birth-horse{display:block;position:relative;height:150px;max-height:26vh}
+.actors41 .h3d-fill{aspect-ratio:1.23}
+/* レース中継WebGL（ラウンド45） */
+.h3d-race{position:absolute;inset:0;width:100%;height:100%;display:none}
+.broadcast-screen.h3d-on .h3d-race{display:block}
+.broadcast-screen.h3d-on #track{visibility:hidden}
