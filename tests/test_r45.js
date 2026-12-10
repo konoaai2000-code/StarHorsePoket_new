@@ -29,23 +29,24 @@ async function boot(url){
 (async()=>{
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
-  check(html.includes('Ver.4.3.37'),'static: version 4.3.37');
-  check(html.includes('id="track3d"'),'static: track3d canvas in race dialog');
-  check(html.includes('function raceGL('),'static: raceGL');
-  check(html.includes('function stopRaceGL('),'static: stopRaceGL');
-  check(html.includes('new H3D.RaceScene'),'static: RaceScene used');
-  check(css.includes('.h3d-race'),'css: .h3d-race');
-  check(css.includes('.broadcast-screen.h3d-on #track'),'css: 2D canvas hidden in GL mode');
+  check(html.includes('Ver.4.3.38'),'static: version 4.3.38');
+  // ラウンド47: WebGLレース経路は全面撤去され、従来レンダラ（broadcast/broadcast3d）に戻った
+  check(!html.includes('id="track3d"'),'static: no track3d canvas (round47 rollback)');
+  check(!html.includes('function raceGL('),'static: no raceGL (round47 rollback)');
+  check(!html.includes('function stopRaceGL('),'static: no stopRaceGL (round47 rollback)');
+  check(!html.includes('new H3D.RaceScene'),'static: no RaceScene (round47 rollback)');
+  check(!html.includes('assets/js/horse3d.js'),'static: horse3d.js not loaded (round47 rollback)');
+  check(html.includes('function broadcast('),'static: broadcast (software/2D renderer) present');
+  check(html.includes('function broadcast3d('),'static: broadcast3d (software 3D) present');
+  check(!css.includes('.h3d-race'),'css: no .h3d-race (round47 rollback)');
 
   const {window,doc,errs}=await boot('http://127.0.0.1:18765/index.html');
   const ev=x=>window.eval(x);
   check(errs.length===0,'boot: no errors ('+errs.slice(0,2).join(';')+')');
-  check(!!doc.querySelector('#track3d'),'race dialog: track3d canvas exists');
-  // WebGLなし環境では raceGL は false を返し、例外を投げない
-  const glRet=ev(`(()=>{try{return raceGL([{v:{name:'x'},i:0,d:.5}],0,{distance:1600,apt:'芝',finish:[]})}catch(e){return 'THREW:'+e.message}})()`);
-  check(glRet===false,'raceGL: returns false without WebGL ('+glRet+')');
-  ev('stopRaceGL()');
-  check(!doc.querySelector('.broadcast-screen').classList.contains('h3d-on'),'raceGL: no h3d-on without WebGL');
+  check(!doc.querySelector('#track3d'),'race dialog: no track3d canvas (round47 rollback)');
+  check(ev('typeof raceGL')==='undefined','race: raceGL is gone (round47 rollback)');
+  check(ev('typeof window.H3D')==='undefined','race: H3D not loaded (round47 rollback)');
+  check(!doc.querySelector('.broadcast-screen').classList.contains('h3d-on'),'race: no h3d-on');
   // 実レースフロー（結果表示まで一気に進める設定で従来描画フォールバックを確認）
   ev(`state.speedMode='結果';
     const own=state.horses[0];
@@ -55,7 +56,7 @@ async function boot(url){
     showRace(replay);`);
   await new Promise(r=>setTimeout(r,1200));
   check(doc.querySelector('#raceDialog').open,'race: dialog open');
-  check((doc.querySelector('#raceResult').textContent||'').includes('レース結果'),'race: result rendered via fallback path');
+  check((doc.querySelector('#raceResult').textContent||'').includes('レース結果'),'race: result rendered via software renderer');
   check(errs.length===0,'race: no errors ('+errs.slice(0,3).join(';')+')');
   window.close();
   console.log(failures?('FAILURES: '+failures):'ALL PASS');

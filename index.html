@@ -1,6 +1,6 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Thoroughbred Chronicle"><meta name="theme-color" content="#101d25"><title>Thoroughbred Chronicle | Ver.4.3.37</title><link rel="stylesheet" href="assets/css/game.css">
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Thoroughbred Chronicle"><meta name="theme-color" content="#101d25"><title>Thoroughbred Chronicle | Ver.4.3.38</title><link rel="stylesheet" href="assets/css/game.css">
 
-</head><body><noscript><p style="padding:20px;background:white;color:black">ゲームの起動にはJavaScriptが必要です。HTMLを保存して、スクリプトを実行できるブラウザで開いてください。</p></noscript><span id="saveStatus" class="save-status" role="status">自動保存</span><main id="app"></main><div id="titleOverlay" hidden></div><dialog class="ui-dialog" id="menuDialog"><div id="menuContent"></div></dialog><dialog id="raceDialog"><div class="section"><h2 id="raceTitle">レース</h2><span id="racePhase" class="tag">発走</span><select aria-label="観戦カメラ" id="cameraMode"><option value="auto">デフォルト</option><option value="side">カメラ1（テレビ中継風）</option><option value="wide">カメラ2（上空）</option><option value="own">カメラ3（自馬ターゲット）</option><option value="3d">カメラ4（立体）</option><option value="front">カメラ5（フロント）</option><option value="jockey">カメラ6（ジョッキー）</option></select><label><input type="checkbox" id="runnerNames">馬名</label><button id="fastRace" type="button">2倍速</button><button id="skipRace" type="button">結果を見る</button></div><div class="broadcast-screen"><div class="broadcast-hud"><b id="hudDistance"></b><span id="hudStage"></span></div><canvas id="track" width="700" height="310"></canvas><canvas id="track3d" class="h3d-race" aria-hidden="true"></canvas><div id="raceMeter"><i></i></div></div><p id="commentary" style="margin:12px 0;color:#d9e9dc">スタートを待っています。</p><div id="raceResult"></div><button id="closeRace" class="primary" style="margin-top:12px" disabled>厩舎へ戻る</button></dialog><style id="user-art-style"></style><script src="assets/data/real_fields.js"></script><script src="assets/js/horse3d.js"></script><script type="application/json" id="asset-pack">{}</script><script>
+</head><body><noscript><p style="padding:20px;background:white;color:black">ゲームの起動にはJavaScriptが必要です。HTMLを保存して、スクリプトを実行できるブラウザで開いてください。</p></noscript><span id="saveStatus" class="save-status" role="status">自動保存</span><main id="app"></main><div id="titleOverlay" hidden></div><dialog class="ui-dialog" id="menuDialog"><div id="menuContent"></div></dialog><dialog id="raceDialog"><div class="section"><h2 id="raceTitle">レース</h2><span id="racePhase" class="tag">発走</span><select aria-label="観戦カメラ" id="cameraMode"><option value="auto">デフォルト</option><option value="side">カメラ1（テレビ中継風）</option><option value="wide">カメラ2（上空）</option><option value="own">カメラ3（自馬ターゲット）</option><option value="3d">カメラ4（立体）</option><option value="front">カメラ5（フロント）</option><option value="jockey">カメラ6（ジョッキー）</option></select><label><input type="checkbox" id="runnerNames">馬名</label><button id="fastRace" type="button">2倍速</button><button id="skipRace" type="button">結果を見る</button></div><div class="broadcast-screen"><div class="broadcast-hud"><b id="hudDistance"></b><span id="hudStage"></span></div><canvas id="track" width="700" height="310"></canvas><div id="raceMeter"><i></i></div></div><p id="commentary" style="margin:12px 0;color:#d9e9dc">スタートを待っています。</p><div id="raceResult"></div><button id="closeRace" class="primary" style="margin-top:12px" disabled>厩舎へ戻る</button></dialog><style id="user-art-style"></style><script src="assets/data/real_fields.js"></script><script type="application/json" id="asset-pack">{}</script><script>
 'use strict';
 const baseDocument="<!doctype html>"+document.documentElement.outerHTML;
 let state;
@@ -1611,7 +1611,7 @@ function finalizeEntry(){
 }
 
 let wbcCdTimer=0;
-function render(){closeProgramSplash();stopH3DStages();stopRaceGL();clearInterval(wbcCdTimer);document.body.dataset.screen=state.tab;$('app').innerHTML=({home,stable,breed,records,settings,campaign,studbook}[state.tab]||stable)();initStableH3D();startWbcCd();$('app').className=['home','stable'].includes(state.tab)?'':'secondary-page';document.body.classList.toggle('home-mode',state.tab==='home');save()}
+function render(){closeProgramSplash();stopH3DStages();clearInterval(wbcCdTimer);document.body.dataset.screen=state.tab;$('app').innerHTML=({home,stable,breed,records,settings,campaign,studbook}[state.tab]||stable)();initStableH3D();startWbcCd();$('app').className=['home','stable'].includes(state.tab)?'':'secondary-page';document.body.classList.toggle('home-mode',state.tab==='home');save()}
 const oldRivals=['ブルーコメット','ミッドナイト','アークレイ','シルバーフォグ','オーシャンベル','ヴァーミリオン','グリーンリーフ','サンダーライト','アルバローザ'];
 const rivalNames=['トウカイテイオー','スペシャルウィーク','グラスワンダー','ナリタブライアン','エルコンドルパサー','オグリキャップ','メジロマックイーン','テイエムオペラオー','シンボリルドルフ'];
 function validSave(s){
@@ -1986,7 +1986,7 @@ go('settings');
 function titleScreen(){
 closeMenu();
 const sel=titleSlotKeep??activeSlot;titleSlotKeep=null;
-showTitle(`<div class="shp-title"><div class="shp-banner"><span>★ ${esc(titleBannerText())} ★</span></div><div class="shp-stage" onclick="titleSlotScreen()" role="button" aria-label="タップでスタート">${shpHorse('shp-horse back','shpGradB',true)}${shpHorse('shp-horse mid','shpGradC',true)}${shpHorse('shp-horse front','shpGradA',false)}<div class="shp-logo">StarHorse<br>Pocket <span class="shp-plus">+</span></div><button type="button" class="shp-news" onclick="event.stopPropagation();titleNews()"><span>公式からの<br>お知らせ</span><span class="shp-news-icon"><span class="ui-ico ico-news"></span></span></button><p class="shp-touch">Touch Screen</p></div><div class="shp-under"><div class="shp-menu"><button type="button" onclick="titleLegal('privacy')">プライバシーポリシー</button><button type="button" onclick="titleLegal('terms')">利用規約</button><button type="button" onclick="titleTransfer()">データ引継ぎ</button><button type="button" onclick="titleOptions()">オプション</button></div><p class="shp-pid">プレイヤーID：${playerId()}</p><div class="shp-foot"><span></span><span>v4.3.37</span></div></div></div>`);titleSlotKeep=sel;
+showTitle(`<div class="shp-title"><div class="shp-banner"><span>★ ${esc(titleBannerText())} ★</span></div><div class="shp-stage" onclick="titleSlotScreen()" role="button" aria-label="タップでスタート">${shpHorse('shp-horse back','shpGradB',true)}${shpHorse('shp-horse mid','shpGradC',true)}${shpHorse('shp-horse front','shpGradA',false)}<div class="shp-logo">StarHorse<br>Pocket <span class="shp-plus">+</span></div><button type="button" class="shp-news" onclick="event.stopPropagation();titleNews()"><span>公式からの<br>お知らせ</span><span class="shp-news-icon"><span class="ui-ico ico-news"></span></span></button><p class="shp-touch">Touch Screen</p></div><div class="shp-under"><div class="shp-menu"><button type="button" onclick="titleLegal('privacy')">プライバシーポリシー</button><button type="button" onclick="titleLegal('terms')">利用規約</button><button type="button" onclick="titleTransfer()">データ引継ぎ</button><button type="button" onclick="titleOptions()">オプション</button></div><p class="shp-pid">プレイヤーID：${playerId()}</p><div class="shp-foot"><span></span><span>v4.3.38</span></div></div></div>`);titleSlotKeep=sel;
 }
 function operationPanel(){
  const items=[['馬主情報','ownerProfile()','ico-owner'],['ランキング',"go('records')",'ico-hall'],['お知らせ',"homeInfo('news')",'ico-news'],['プレゼント',"showExtra('gifts')",'ico-gift'],['神社',"showExtra('shrine')",'ico-shrine'],['厩舎情報','stableInfo()','ico-barn'],['アイテム','inventoryPage()','ico-itembox'],['お買い物','shopPanel()','ico-shop'],['フレンド','friendNote()','ico-friend'],['株券交換所','mExchange()','ico-exchange'],['メダル＆馬封石ショップ','shopPanel()','ico-gem'],['施設改装','stableInfo()','ico-tools'],['秘書選択','secretaryPick()','ico-desk']];
@@ -2516,13 +2516,15 @@ function shadeOf(color,light){
  if(shadeCache.size>600)shadeCache.clear();
  shadeCache.set(key,s);return s
 }
-/* ===== 全面3D表示（horse3d.js）: WebGLが使えない環境では従来の2D表示に自動フォールバック ===== */
+/* ===== 全面3D表示（horse3d.js）統合ブロック【ラウンド47で休眠】 =====
+ * ラウンド43〜46のWebGL 3D実験はユーザー不合格となり全面ロールバック。
+ * horse3d.js は index.html から読み込まない（ファイルは将来 Blender 等で作った
+ * 実モデルを載せる際の土台として温存）。そのため window.H3D は常に未定義で
+ * h3dOK() は常時 false を返し、以下のマウント系はすべて無効＝全画面2D表示になる。 */
 let activeH3DStages=[];
 function h3dOK(){try{return !!(window.H3D&&H3D.available())}catch{return false}}
-/* ラウンド46構成判断：モデル作り直し後もスナップショット自己評価で「接写表示で見せられる水準」に
- * 届かなかったため、ユーザーの提案どおりフォールバック構成にする。厩舎・生産・成長フィルム・
- * モデル詳細の3Dステージは使わず従来の2D表示に戻し、WebGL 3Dはレース中継（遠景・高速で
- * 造形の粗が目立たず、作り直したモデルが活きる場面）だけに使う。再び有効化する場合はここを true に。 */
+/* ラウンド47: レース側のWebGL経路は完全撤去済み。
+ * ステージ側も H3D_STAGES_ON=false のまま休眠（そもそも horse3d.js を読み込まない）。 */
 const H3D_STAGES_ON=false;
 function stopH3DStages(){for(const s of activeH3DStages){try{s.dispose()}catch{}}activeH3DStages=[]}
 function mountH3D(canvas,camera,horses){
@@ -2592,8 +2594,12 @@ function inspectModel(){
 function broadcast3d(ctx,positions,finish,t,now,turf,distance,g){
   const front=Math.max(...positions.map(p=>p.d)),meters=(front-1)*distance;
   const camera=coursePoint(g,meters,4);
-  const wide=t>.27&&t<.64,tracking=false;
-  const side=wide?62:27,height=wide?19:5.5;
+  /* ラウンド47: デフォルト視点を本家スタポケの標準中継に合わせる。基準は実UIカタログの
+   * レース中_01（凱旋門賞）等：外ラチ側からのサイド追尾で全行程ほぼ一定の画角、先頭馬の
+   * 高さが画面の約2割・馬群が横に広がる。旧設定（side=27では馬が小さく、中盤だけ
+   * side=62 の上空画角に切り替わり不自然だった）を作り直し、一定画角の追尾に統一した。 */
+  const wide=false,tracking=false;
+  const side=18,height=5;
   const target=[camera.x,0,camera.z],radial=[camera.nx,camera.nz],tangent=[camera.tx*g.dir,camera.tz*g.dir];
   const heading=Math.atan2(camera.tz,camera.tx);
   const point=(d,lane)=>{const p=coursePoint(g,(d-1)*distance,lane);return [p.x,0,p.z]};
@@ -2681,28 +2687,7 @@ function broadcast3d(ctx,positions,finish,t,now,turf,distance,g){
   ctx.fillStyle='#122c30dc';ctx.fillRect(8,8,124,24);ctx.fillStyle='#fff';
   ctx.fillText(tracking?'自馬追跡':wide?'上空カメラ':'走路カメラ',20,25);
 }
-/* レース中継のWebGL表示（カメラ4「立体」／デフォルト時。従来のソフトウェア3D中継の置換先）
- * ラウンド46: RaceSceneへ渡すのは coursePoint 関数（courseFilm の返す地形オブジェクトではない）。
- * 誤って地形オブジェクトを渡していたため render 内で毎フレーム例外→再生成を繰り返し実機でレースが見られなくなっていた。
- * 対策: 初期化+初回描画が成功した場合のみ h3d-on（表示切替）し、一度でも失敗したらそのセッションでは
- * WebGLレースを二度と試さず従来レンダラ（broadcast/broadcast3d）に固定する。 */
-let raceSceneGL=null,raceGLFailed=false,raceGLReady=false;
-function raceGL(positions,now,replay){
- const screen=document.querySelector('.broadcast-screen');
- if(raceGLFailed){if(screen)screen.classList.remove('h3d-on');return false}
- const mode=$('cameraMode')?.value||'auto';
- const want=h3dOK()&&(mode==='3d'||(mode==='auto'&&state.qualityMode!=='省電力'));
- if(!want){if(screen)screen.classList.remove('h3d-on');return false}
- try{
-  updateFxChip(replay,positions,replay.distance);
-  if(!raceSceneGL){raceSceneGL=new H3D.RaceScene($('track3d'),coursePoint);raceGLReady=false}
-  raceSceneGL.render({positions,distance:replay.distance,g:courseFilm(replay),turf:replay.apt==='芝',now,lookOf:v=>raceLook(v),followOwn:false});
-  if(!raceGLReady){raceGLReady=true;if(screen)screen.classList.add('h3d-on')}
-  return true;
- }catch(e){raceGLFailed=true;stopRaceGL();return false}
-}
-function stopRaceGL(){if(raceSceneGL){try{raceSceneGL.dispose()}catch{}raceSceneGL=null}raceGLReady=false;const s=document.querySelector('.broadcast-screen');if(s)s.classList.remove('h3d-on')}
-try{$('track3d')?.addEventListener('webglcontextlost',e=>{e.preventDefault();raceGLFailed=true;stopRaceGL()})}catch{}
+
 function broadcast(ctx, positions, finish, t, now, turf, distance,replay){
  const g=courseFilm(replay),cameraMode=$('cameraMode').value;
  updateFxChip(replay,positions,distance);
@@ -2802,7 +2787,7 @@ function suggestNextRace(){
  facilityView('nextSuggest','次走提案',`<p>${esc(h.name)} の次走には、こちらがおすすめです。</p><div class="race program-race"><div><span class="grade">${esc(gradeLabel(nx.r.grade))}</span>　<b>${esc(nx.r.name)}</b><small style="display:block">${dateLabel(nx.at)}　${esc(nx.r.apt)} ${nx.r.distance}m　${esc(nx.r.course||'')}</small></div><button class="gold" onclick="prepareEntry('${nx.r.id}',${nx.at})">登録画面へ</button></div>`,'閉じる');
 }
 function showRace(replay){
- lastReplay=replay;stopRaceGL();
+ lastReplay=replay;
   locked=true;$('cameraMode').value=state.camera||'auto';$('cameraMode').onchange=()=>{state.camera=$('cameraMode').value;save()};
   const {finish}=replay;
  const conditions=(replay.at+replay.distance/100)%5===0?'稍重':'良';
@@ -2833,7 +2818,7 @@ function showRace(replay){
       const rank=finish.indexOf(v);
       return {v,i,d:replayDistance(v,rank,t,replay)};
     });
-    if(state.qualityMode!=='省電力'||t===1||now-lastPaint>=55){lastPaint=now;if(!raceGL(positions,now,replay))broadcast(ctx,positions,finish,t,now,replay.apt==='芝',replay.distance,replay)}
+    if(state.qualityMode!=='省電力'||t===1||now-lastPaint>=55){lastPaint=now;try{broadcast(ctx,positions,finish,t,now,replay.apt==='芝',replay.distance,replay)}catch(drawErr){/* ラウンド47: 描画例外で中継ループとレース進行を止めない */}}
     const leader=[...positions].sort((a,b)=>b.d-a.d)[0].v.name;
     const progress=t===1?1:Math.max(...positions.map(p=>p.d)),phase=coursePhase(courseFilm(replay),progress);
     $('racePhase').textContent=phase;$('hudStage').textContent=phase;$('hudDistance').textContent='残り '+Math.ceil((1-progress)*replay.distance/10)*10+'m';$('raceMeter').firstElementChild.style.width=(t*100)+'%';

@@ -14,4 +14,4 @@
 | coin.mp3, week.mp3 | [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | Kenney | CC0 |
 | great.mp3, success.mp3 | [85 Short music jingles](https://opengameart.org/content/85-short-music-jingles) | Kenney | CC0 |
 | click.mp3, error.mp3 | [51 UI sound effects](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks) | Kenney | CC0 |
-| assets/js/horse3d.js（WebGL描画エンジン＋3D馬モデル） | 本プロジェクトのオリジナルコード（外部ライブラリ不使用、馬モデルはプロシージャル生成） | — | — |
+| assets/js/horse3d.js（WebGL描画エンジン＋3D馬モデル） | 本プロジェクトのオリジナルコード（外部ライブラリ不使用、馬モデルはプロシージャル生成）。※ラウンド47（2026-12-10）で WebGL 3D は全面ロールバックされ、現在は未使用（index.html から読み込まない）。将来の実モデル搭載の土台として温存 | — | — |

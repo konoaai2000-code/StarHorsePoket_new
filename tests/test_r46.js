@@ -87,11 +87,13 @@ async function boot(url) {
 }
 (async () => {
   const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
-  check(html.includes('Ver.4.3.37'), 'static: version 4.3.37');
-  check(html.includes("new H3D.RaceScene($('track3d'),coursePoint)"), 'static: RaceScene receives coursePoint function (regression root cause)');
-  check(!html.includes("new H3D.RaceScene($('track3d'),courseFilm(replay)"), 'static: geometry object no longer passed to RaceScene');
-  check(html.includes('raceGLFailed'), 'static: race GL failure latch present');
-  check(html.includes('const H3D_STAGES_ON=false'), 'static: fallback configuration (stages 2D, race-only 3D)');
+  check(html.includes('Ver.4.3.38'), 'static: version 4.3.38');
+  // ラウンド47: WebGL 3D は全面ロールバック（レースGL経路は撤去、エンジンファイルは温存）
+  check(!html.includes('new H3D.RaceScene'), 'static: no RaceScene in game (round47 rollback)');
+  check(!html.includes('raceGLFailed'), 'static: no race GL latch in game (round47 rollback)');
+  check(!html.includes('function raceGL('), 'static: no raceGL in game (round47 rollback)');
+  check(!html.includes('assets/js/horse3d.js'), 'static: horse3d.js not loaded (round47 rollback)');
+  check(html.includes('const H3D_STAGES_ON=false'), 'static: stages stay dormant (2D everywhere)');
   check(fs.existsSync(__dirname + '/../tools/horse_snapshot.js'), 'static: snapshot tool exists');
 
   const { window, doc, errs } = await boot('http://127.0.0.1:18765/index.html');
@@ -101,10 +103,9 @@ async function boot(url) {
   check(ev('H3D_STAGES_ON') === false, 'config: H3D_STAGES_ON is false');
   check(ev('mountH3D(document.querySelector("[data-h3d-stage]"),{target:[0,1.2,0],dist:4,yaw:0.5,pitch:0.1},[])') === null, 'config: mountH3D refuses to mount stages');
   check(!doc.querySelector('[data-h3d-wrap]')?.classList.contains('h3d-on'), 'config: no h3d-on in stable (2D figure stays visible)');
-  // WebGL失敗環境：raceGL は false を返し、従来経路で結果まで到達する
-  const glRet = ev(`(()=>{try{return raceGL([{v:{name:'x'},i:0,d:.5}],0,{distance:1600,apt:'芝',finish:[]})}catch(e){return 'THREW:'+e.message}})()`);
-  check(glRet === false, 'raceGL: returns false without WebGL (' + glRet + ')');
-  ev('stopRaceGL()');
+  // ラウンド47: raceGL 自体が存在せず、従来レンダラで結果まで到達する
+  check(ev('typeof raceGL') === 'undefined', 'race: raceGL is gone (round47 rollback)');
+  check(ev('typeof window.H3D') === 'undefined', 'race: H3D not loaded (round47 rollback)');
   ev(`state.speedMode='結果';
     const own=state.horses[0];
     const mk=(name,score,ownF,genes,color)=>({name,score,own:ownF,style:'先行',number:1,lookGenes:genes,color,id:ownF?own.id:'rival-'+name});
@@ -115,25 +116,6 @@ async function boot(url) {
   check(doc.querySelector('#raceDialog').open, 'race(no WebGL): dialog open');
   check((doc.querySelector('#raceResult').textContent || '').includes('レース結果'), 'race(no WebGL): result rendered via fallback renderer');
   check(errs.length === 0, 'race(no WebGL): no errors (' + errs.slice(0, 3).join(';') + ')');
-  // WebGL成功を模擬：RaceScene に coursePoint 関数が渡り、初回描画成功後に h3d-on が付く
-  ev(`window.__rsCtor=[];window.__rsRenders=0;
-    H3D.available=()=>true;
-    H3D.RaceScene=class{constructor(cv,cp){window.__rsCtor.push([cv,cp])}render(){window.__rsRenders++}dispose(){}};`);
-  const okRet = ev(`raceGL([{v:{name:'x'},i:0,d:.5}],0,{distance:1600,apt:'芝',finish:[]})`);
-  check(okRet === true, 'raceGL(mock GL): returns true');
-  check(ev('typeof window.__rsCtor[0][1]') === 'function', 'raceGL(mock GL): RaceScene got the coursePoint function');
-  check(ev('window.__rsRenders') >= 1, 'raceGL(mock GL): render called');
-  check(doc.querySelector('.broadcast-screen').classList.contains('h3d-on'), 'raceGL(mock GL): h3d-on only after successful render');
-  ev('stopRaceGL()');
-  // WebGLが描画中に例外を投げる環境：ラッチが働き、二度と再試行しない
-  ev(`window.__rsCtor2=0;
-    H3D.RaceScene=class{constructor(){window.__rsCtor2++}render(){throw new Error('gl boom')}dispose(){}};`);
-  const ngRet = ev(`raceGL([{v:{name:'x'},i:0,d:.5}],0,{distance:1600,apt:'芝',finish:[]})`);
-  check(ngRet === false, 'raceGL(throwing GL): returns false');
-  check(ev('raceGLFailed') === true, 'raceGL(throwing GL): failure latched');
-  const ngRet2 = ev(`raceGL([{v:{name:'x'},i:0,d:.5}],0,{distance:1600,apt:'芝',finish:[]})`);
-  check(ngRet2 === false && ev('window.__rsCtor2') === 1, 'raceGL(throwing GL): never retried after latch (ctor count=1)');
-  check(!doc.querySelector('.broadcast-screen').classList.contains('h3d-on'), 'raceGL(throwing GL): h3d-on removed');
   window.close();
   console.log(failures ? ('FAILURES: ' + failures) : 'ALL PASS');
   process.exit(failures ? 1 : 0);

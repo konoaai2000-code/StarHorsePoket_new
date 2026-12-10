@@ -36,8 +36,8 @@ async function toHome(window,doc){
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
   const h3d=fs.readFileSync(__dirname+'/../assets/js/horse3d.js','utf8');
   // ---------- static ----------
-  check(html.includes('Ver.4.3.37'),'static: version 4.3.37');
-  check(html.includes('assets/js/horse3d.js'),'static: horse3d.js script tag');
+  check(html.includes('Ver.4.3.38'),'static: version 4.3.38');
+  check(!html.includes('assets/js/horse3d.js'),'static: horse3d.js NOT loaded by the game (round47 rollback)');
   check(html.includes('data-h3d-stage'),'static: stable stage canvas hook');
   check(html.includes('function initStableH3D'),'static: initStableH3D');
   check(html.includes('function stopH3DStages'),'static: stopH3DStages');
@@ -51,7 +51,9 @@ async function toHome(window,doc){
   await toHome(window,doc);
   const ev=x=>window.eval(x);
   check(errs.length===0,'boot: no errors ('+errs.slice(0,2).join(';')+')');
-  check(!!window.H3D,'h3d: global loaded');
+  check(!window.H3D,'h3d: not loaded in game page (round47 rollback)');
+  ev(h3d); // 温存ファイル単体は読み込めること（将来の土台として有効なまま）
+  check(!!window.H3D,'h3d: engine file itself still loads standalone');
   check(ev('H3D.available()')===false,'h3d: jsdom has no WebGL -> available()=false (fallback path)');
   // ---------- H3D ロジック（DOM非依存部分） ----------
   check(ev("H3D.coatBase([0,0,0,0,0,0,0,0,0,0])==='#b57448'"),'h3d: coat band 0 matches main script');
