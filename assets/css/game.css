@@ -1110,3 +1110,45 @@ p.sec-bubble:after{content:"";position:absolute;left:-9px;top:24.5px;border:7px 
 .birth-horse{display:block;position:relative;height:150px;max-height:26vh}
 .actors41 .h3d-fill{aspect-ratio:1.23}
 /* レース中継WebGL（ラウンド45） */
+
+/* ===== ラウンド49：厩舎レベルUP演出／次走提案モーダル／アクセサリ設定画面 ===== */
+.stable-lvup{position:fixed;inset:0;z-index:96;background:rgba(8,14,10,.48);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;padding:16px}
+.stable-lvup h2{margin:0;font-size:clamp(34px,7vw,64px);font-weight:900;color:#ffe93c;-webkit-text-stroke:2px #6b4300;text-shadow:3px 3px 0 #7a4a00,-1px -1px 0 #7a4a00;letter-spacing:.05em}
+.stable-lvup .lvup-nums{margin:0;font-size:clamp(42px,9vw,84px);font-weight:900;line-height:1}
+.stable-lvup .lv-old{color:#8fd8ff;-webkit-text-stroke:2px #0d2f45;text-shadow:2px 2px 0 #0d2f45}
+.stable-lvup .lv-new{color:#ff4038;-webkit-text-stroke:2px #5c0d08;text-shadow:2px 2px 0 #5c0d08}
+.stable-lvup .lv-arrow{color:#fff;-webkit-text-stroke:2px #333;text-shadow:2px 2px 0 #333;margin:0 .18em;font-size:.6em;vertical-align:.2em}
+.stable-lvup .gem-hint{color:#cfd6c9;font-size:12px;margin:0}
+.next-suggest{position:fixed;inset:0;z-index:95;background:rgba(5,9,12,.5);display:grid;place-items:center;padding:16px}
+.ns-panel{background:linear-gradient(#1d262e,#0d1216);border:2px solid #4a5a66;border-radius:14px;padding:26px 34px 20px;text-align:center;box-shadow:0 10px 30px #000c;max-width:min(480px,92vw)}
+.ns-text{margin:0 0 18px;color:#f2f5f7;font-size:clamp(19px,3.4vw,27px);font-weight:700;line-height:1.55}
+.ns-text b{color:#ffd83d;font-size:1.22em}
+.ns-actions{display:flex;gap:14px;align-items:center;justify-content:center}
+.ns-register{background:linear-gradient(#ff9ec4,#f0568c);border:2px solid #ffd3e4;color:#fff;font-weight:900;font-size:clamp(16px,2.6vw,21px);border-radius:999px;padding:10px 22px;cursor:pointer;box-shadow:0 3px 0 #a12c55}
+.ns-register .ui-ico{width:19px;height:19px;vertical-align:-3px}
+.ns-cancel{background:#2e6da4;border:2px solid #9fc6e8;color:#fff;border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer}
+.acc-lead{margin:0 0 10px;font-weight:700}
+.acc-wrap{display:grid;grid-template-columns:minmax(180px,32%) 1fr auto;gap:14px;align-items:start}
+.acc-left{background:#f7f3e2;border:1px solid #b8ab7d;border-radius:10px;padding:10px;color:#26372b}
+.acc-horse{margin:0 0 4px;font-size:17px}
+.acc-selname{margin:0 0 8px;font-weight:700}
+.acc-preview{position:relative;border-radius:8px;overflow:hidden;background:linear-gradient(#2a5a74,#10222e)}
+.acc-preview svg.equine-model{display:block;width:100%;height:auto}
+.acc-preview .acc-tack{position:absolute;inset:0;width:100%;height:100%}
+.acc-sub{display:flex;gap:8px;margin-top:10px}
+.acc-sub button{flex:1}
+.acc-auto{width:100%;margin-top:8px}
+.acc-main{display:flex;flex-direction:column;gap:10px}
+.acc-cat{margin:0;text-align:center;background:linear-gradient(#5a7a94,#3d5a74);color:#fff;border-radius:8px;padding:6px}
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.acc-cell{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 6px;border-radius:10px;border:2px solid #8a9aa5;background:#fdfcf4;color:#26372b;cursor:pointer}
+.acc-cell.on{border-color:#e8a812;background:#fdf0cd}
+.acc-cell:disabled{opacity:.45;cursor:default}
+.acc-swatch{width:34px;height:34px;border-radius:50%;border:2px solid #00000033}
+.acc-cell small{color:#b03a30}
+.acc-empty{grid-template-columns:1fr;padding:18px;text-align:center}
+.acc-decide{align-self:center;padding:10px 34px;font-size:17px}
+.acc-tabs{display:flex;flex-direction:column;gap:6px}
+.acc-tabs button{padding:9px 10px;border-radius:8px;border:1px solid #8a9aa5;background:#eef0e2;color:#26372b;cursor:pointer;font-weight:700}
+.acc-tabs button.on{background:#ffd83d;color:#33270a;border-color:#c9a227}
+@media (max-width:640px){.acc-wrap{grid-template-columns:1fr auto}.acc-left{grid-column:1/-1}}

@@ -25,7 +25,7 @@ async function toHome(window,doc){
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
   // ---------- static ----------
-  check(html.includes('Ver.4.3.39'),'static: version 4.3.39');
+  check(html.includes('Ver.4.3.40'),'static: version 4.3.40');
   check(html.includes("steady:['堅実のお守り'"),'static: steady charm defined');
   check(html.includes("ippatsu:['一発のお守り'"),'static: ippatsu charm defined');
   check(html.includes('forcedInherit'),'static: forcedInherit wiring');
