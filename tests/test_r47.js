@@ -32,7 +32,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
   // ---------- 静的：ロールバック ----------
-  check(html.includes('Ver.4.3.38'),'static: version 4.3.38');
+  check(html.includes('Ver.4.3.40'),'static: version 4.3.40');
   check(!html.includes('assets/js/horse3d.js'),'static: horse3d.js not loaded');
   check(!html.includes('id="track3d"'),'static: no track3d canvas');
   check(!html.includes('function raceGL('),'static: no raceGL');

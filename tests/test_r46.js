@@ -87,7 +87,7 @@ async function boot(url) {
 }
 (async () => {
   const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
-  check(html.includes('Ver.4.3.39'), 'static: version 4.3.39');
+  check(html.includes('Ver.4.3.40'), 'static: version 4.3.40');
   // ラウンド47: WebGL 3D は全面ロールバック（レースGL経路は撤去、エンジンファイルは温存）
   check(!html.includes('new H3D.RaceScene'), 'static: no RaceScene in game (round47 rollback)');
   check(!html.includes('raceGLFailed'), 'static: no race GL latch in game (round47 rollback)');
