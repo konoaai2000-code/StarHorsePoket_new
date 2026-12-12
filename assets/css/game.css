@@ -1152,3 +1152,53 @@ p.sec-bubble:after{content:"";position:absolute;left:-9px;top:24.5px;border:7px 
 .acc-tabs button{padding:9px 10px;border-radius:8px;border:1px solid #8a9aa5;background:#eef0e2;color:#26372b;cursor:pointer;font-weight:700}
 .acc-tabs button.on{background:#ffd83d;color:#33270a;border-color:#c9a227}
 @media (max-width:640px){.acc-wrap{grid-template-columns:1fr auto}.acc-left{grid-column:1/-1}}
+
+/* ===== ラウンド50：ローディング黒板Tips ===== */
+.load-board{position:relative;background:linear-gradient(180deg,#0d6034,#084c27);border:7px solid #6e4a2c;border-radius:6px;box-shadow:0 10px 30px #000a,inset 0 0 40px #0006;max-width:min(580px,88vw);padding:16px 22px 20px;margin-bottom:14px;text-align:left}
+.load-board h4{margin:0 0 10px;text-align:center;color:#ffe14d;font-size:clamp(17px,3.4vw,24px);letter-spacing:.12em;text-shadow:0 1px 0 #0008}
+.load-board p{margin:0;color:#f4f7f0;font-size:clamp(13px,2.4vw,17px);line-height:1.75;letter-spacing:.02em}
+.load-board .load-chalk{position:absolute;left:14px;bottom:5px;width:74px;height:5px;border-radius:2px;background:linear-gradient(90deg,#fff 0 30%,#ff9fb2 30% 55%,#8fd0ff 55% 80%,#ffe14d 80%)}
+/* ===== ラウンド50：WBC／SWBC出走登録画面 ===== */
+.wbc-reg-open{display:block;margin:0 0 10px;padding:10px 18px;font-size:16px}
+.wbc-reg-group{margin:0 0 14px}
+.wbc-reg-group>h3{margin:0 0 8px;padding:6px 12px;border-radius:8px;background:linear-gradient(90deg,#7a1f8f,#a04fc0);color:#fff;font-size:17px;letter-spacing:.08em}
+.wbc-reg-group.swbc>h3{background:linear-gradient(90deg,#8f1f2e,#c04f5e)}
+.wbc-reg-row{border:2px solid #b9c4ae;border-radius:10px;background:linear-gradient(180deg,#fdfdf8,#ecefe0);padding:10px 12px;margin:0 0 8px}
+.wbc-reg-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wbc-cat{display:inline-block;min-width:52px;text-align:center;padding:3px 8px;border-radius:6px;background:#e8862e;color:#fff;font-weight:900;font-size:15px}
+.wbc-reg-head b{font-size:17px}
+.wbc-reg-spec{color:#4a5a48;font-weight:700}
+.wbc-reg-cd{margin:6px 0;font-size:14px;color:#333}
+.wbc-reg-cd b{font-variant-numeric:tabular-nums;font-size:19px;color:#b3540a}
+.wbc-reg-cd small{color:#667}
+.wbc-reg-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wbc-solo{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px}
+.wbc-toggle{border:2px solid #8a9a86;border-radius:999px;background:#cfd6c8;color:#44513f;font-weight:900;padding:3px 14px;cursor:pointer}
+.wbc-toggle.on{background:#39b54a;border-color:#2c8a39;color:#fff}
+.wbc-toggle:disabled{opacity:.45;cursor:default}
+.wbc-reg-why{margin:6px 0 0;color:#a03c31;font-size:13px}
+/* ===== ラウンド50：WBC出走権購入ボタン ===== */
+.wbc-buy{background:linear-gradient(180deg,#ffb03a,#f07f13);color:#fff;border:2px solid #c96a08;border-radius:999px;font-weight:900;padding:9px 22px;font-size:16px;cursor:pointer;box-shadow:0 3px 0 #a85705}
+/* ===== ラウンド50：主戦騎手設定画面 ===== */
+.jockey-wrap{display:grid;grid-template-columns:minmax(190px,260px) 1fr;gap:14px}
+.jockey-left{border:2px solid #b9c4ae;border-radius:10px;background:linear-gradient(180deg,#fdfdf8,#ecefe0);padding:12px;text-align:center}
+.jockey-photo{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rider-avatar.big{width:74px;height:74px;font-size:32px}
+.jockey-photo small{color:#55604f}
+.jockey-career{margin:12px 0;text-align:left}
+.jockey-career h4{margin:0 0 6px;text-align:center;color:#8a6d1a;letter-spacing:.2em}
+.jockey-career dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+.jockey-career dt{color:#55604f;font-weight:700}
+.jockey-career dd{margin:0;text-align:right;font-weight:900;font-size:17px}
+.jockey-main{display:flex;flex-direction:column;gap:10px}
+.jockey-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.jockey-tabs button{flex:1;min-width:34px;padding:7px 0;border-radius:8px 8px 0 0;border:1px solid #8a9aa5;background:#dfe5d8;color:#26372b;font-weight:900;cursor:pointer}
+.jockey-tabs button.on{background:#ffd83d;border-color:#c9a227;color:#33270a}
+.jockey-list{display:flex;flex-direction:column;gap:6px}
+.jockey-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border:2px solid #b9c4ae;border-radius:10px;background:linear-gradient(180deg,#fdfdf8,#ecefe0);cursor:pointer;text-align:left}
+.jockey-row.sel{border-color:#e8b13c;background:linear-gradient(180deg,#fffbe8,#f7ecc8)}
+.jockey-row-name{display:flex;flex-direction:column}
+.jockey-row-name small{color:#55604f}
+.jockey-row em{margin-left:auto;font-style:normal;font-weight:900;color:#b3540a}
+.jockey-decide{align-self:center;padding:10px 34px;font-size:17px}
+@media (max-width:640px){.jockey-wrap{grid-template-columns:1fr}}

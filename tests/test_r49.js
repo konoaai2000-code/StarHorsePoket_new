@@ -26,7 +26,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
   // ---------- static ----------
-  check(html.includes('Ver.4.3.40'),'static: version 4.3.40');
+  check(html.includes('Ver.4.3.41'),'static: version 4.3.40');
   for(const fn of ['showStableLvUp','suggestNextRace','confirmNextSuggest','cancelNextSuggest','accessoryScreen','accOpen','accDecide','accPreview'])
     check(html.includes('function '+fn),'static: function '+fn);
   check(html.includes('厩舎レベルUP！'),'static: level-up overlay text');
