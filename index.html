@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Thoroughbred Chronicle"><meta name="theme-color" content="#101d25"><title>Thoroughbred Chronicle | Ver.4.3.40</title><link rel="stylesheet" href="assets/css/game.css">
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Thoroughbred Chronicle"><meta name="theme-color" content="#101d25"><title>Thoroughbred Chronicle | Ver.4.3.41</title><link rel="stylesheet" href="assets/css/game.css">
 
 </head><body><noscript><p style="padding:20px;background:white;color:black">ゲームの起動にはJavaScriptが必要です。HTMLを保存して、スクリプトを実行できるブラウザで開いてください。</p></noscript><span id="saveStatus" class="save-status" role="status">自動保存</span><main id="app"></main><div id="titleOverlay" hidden></div><dialog class="ui-dialog" id="menuDialog"><div id="menuContent"></div></dialog><dialog id="raceDialog"><div class="section"><h2 id="raceTitle">レース</h2><span id="racePhase" class="tag">発走</span><select aria-label="観戦カメラ" id="cameraMode"><option value="auto">デフォルト</option><option value="side">カメラ1（テレビ中継風）</option><option value="wide">カメラ2（上空）</option><option value="own">カメラ3（自馬ターゲット）</option><option value="3d">カメラ4（立体）</option><option value="front">カメラ5（フロント）</option><option value="jockey">カメラ6（ジョッキー）</option></select><label><input type="checkbox" id="runnerNames">馬名</label><button id="fastRace" type="button">2倍速</button><button id="skipRace" type="button">結果を見る</button></div><div class="broadcast-screen"><div class="broadcast-hud"><b id="hudDistance"></b><span id="hudStage"></span></div><canvas id="track" width="700" height="310"></canvas><div id="raceMeter"><i></i></div></div><p id="commentary" style="margin:12px 0;color:#d9e9dc">スタートを待っています。</p><div id="raceResult"></div><button id="closeRace" class="primary" style="margin-top:12px" disabled>厩舎へ戻る</button></dialog><style id="user-art-style"></style><script src="assets/data/real_fields.js"></script><script type="application/json" id="asset-pack">{}</script><script>
 'use strict';
@@ -68,7 +68,7 @@ function knownPedigree(name){
 }
 for(const h of studs){if(heritage.data[h.name])h.ancestry=knownPedigree(h.name)}
 const races=[{id:'debut',name:'新馬戦',grade:'新馬',distance:1600,apt:'芝',level:37,req:0},{id:'rookie',name:'若駒ステークス',grade:'OP',distance:2000,apt:'芝',level:46,req:0},{id:'spring',name:'春風記念',grade:'GIII',distance:1800,apt:'芝',level:52,req:1},{id:'miles',name:'マイルクラウン',grade:'GII',distance:1600,apt:'芝',level:58,req:1},{id:'dirt',name:'ダートグランプリ',grade:'GI',distance:1800,apt:'ダート',level:65,req:2},{id:'classic1',name:'皐月クラシック',grade:'GI',distance:2000,apt:'芝',level:65,req:2},{id:'classic2',name:'ダービークラウン',grade:'GI',distance:2400,apt:'芝',level:68,req:2},{id:'classic3',name:'菊花クラシック',grade:'GI',distance:3000,apt:'芝',level:68,req:2},{id:'world',name:'世界王者決定戦',grade:'国際GI',distance:2400,apt:'芝',level:77,req:3,world:true}];
-races.push({id:'oaks',name:'優駿牝馬',grade:'GI',distance:2400,apt:'芝',level:67,req:2},{id:'tenno',name:'天皇賞（春）',grade:'GI',distance:3200,apt:'芝',level:69,req:2},{id:'arima',name:'有馬記念',grade:'GI',distance:2500,apt:'芝',level:71,req:2},{id:'arc',name:'凱旋門賞',grade:'国際GI',distance:2400,apt:'芝',level:79,req:3,world:true},{id:'wbcM',name:'オーロラ・マイル',grade:'招待',distance:1600,apt:'芝',level:85,req:0},{id:'wbcC',name:'オーロラ・ダート',grade:'招待',distance:2000,apt:'ダート',level:86,req:0},{id:'wbcT',name:'オーロラ・ターフ',grade:'招待',distance:2400,apt:'芝',level:86,req:0},{id:'swbc',name:'グランドフィナーレ',grade:'決勝',distance:2000,apt:'芝',level:97,req:0});
+races.push({id:'oaks',name:'優駿牝馬',grade:'GI',distance:2400,apt:'芝',level:67,req:2},{id:'tenno',name:'天皇賞（春）',grade:'GI',distance:3200,apt:'芝',level:69,req:2},{id:'arima',name:'有馬記念',grade:'GI',distance:2500,apt:'芝',level:71,req:2},{id:'arc',name:'凱旋門賞',grade:'国際GI',distance:2400,apt:'芝',level:79,req:3,world:true},{id:'wbcM',name:'オーロラ・マイル',grade:'招待',distance:1600,apt:'芝',level:85,req:0},{id:'wbcC',name:'オーロラ・クラシック',grade:'招待',distance:2000,apt:'芝',level:86,req:0},{id:'wbcT',name:'オーロラ・ターフ',grade:'招待',distance:2400,apt:'芝',level:86,req:0},{id:'swbc',name:'グランドフィナーレ',grade:'決勝',distance:2000,apt:'芝',level:97,req:0});
 races.push({id:'season',name:'牧場祭',grade:'特別',distance:2000,apt:'芝',level:55,req:0,event:true});
 const titles=[{name:'クラシック三冠',ids:['classic1','classic2','classic3'],extra:6},{name:'マイル王',ids:['spring','miles'],extra:3},{name:'世界の頂点',ids:['world'],extra:4}];
 titles.push({name:'世界三冠',ids:['wbcM','wbcC','wbcT'],extra:6},{name:'世界最高峰制覇',ids:['swbc'],extra:5});
@@ -253,7 +253,7 @@ function loadCheckpoint(){
 
 try{state=readSlotData(activeSlot)}catch{state=initial()}if(!state.horses.some(h=>h.id===state.selected))state.selected=state.horses[0]?.id||null;for(const h of [...state.horses,...state.retired]){h.initialQuality??=h.quality;h.history??=[];h.theories??=[];}state.tab="home";let breedS=null,breedM=null,locked=false,foalDraft='',breedMode='normal',lastDraw=null;
 const slotsByRace={debut:[0,4,8,12,16,20,24,28,32,36,40,44],rookie:[2,6,10,14,18,22,26,30,34,38,42,46],spring:[7,25,39],miles:[11,31],dirt:[9,27,43],classic1:[13],classic2:[19],classic3:[37],oaks:[18],tenno:[15],arima:[47],arc:[35],world:[45],wbcM:[5,21,33],wbcC:[17,29,41],wbcT:[23,39],swbc:[27,47],season:[12,36]};
-for(const [id,name,apt,distance,slot] of [['inviteS','流星スプリント','芝',1200,4],['inviteL','北海ステイヤーズ','芝',3200,20],['inviteD','砂丘マイル','ダート',1600,34]]){
+for(const [id,name,apt,distance,slot] of [['inviteS','流星スプリント','芝',1000,4],['inviteL','北海ステイヤーズ','芝',5000,20],['inviteD','砂丘マイル','ダート',1600,34]]){
  races.push({id,name,grade:'招待',apt,distance,req:0,level:84});slotsByRace[id]=[slot];
 }
 const monthWeeks=[4,4,5,4,5,4,5,4,4,5,4,4];
@@ -852,11 +852,14 @@ function save(){const ss=$('saveStatus');try{localStorage.setItem(KEY,JSON.strin
 const LOAD_MOTIFS=[
  '<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="#f5f2ea"><path d="M28 32 Q25 19 36 14 L33 7 Q40 5 45 12 Q59 7 67 18 L75 13 Q79 20 75 27 Q83 35 77 45 L71 45 L69 63 L63 63 L61 47 L41 47 L39 63 L33 63 L32 45 L24 43 Q20 37 28 32Z"/><circle cx="67" cy="25" r="2.2" fill="#222"/><path d="M77 21 L88 12 L86 25Z"/></g></svg>',
  '<svg viewBox="0 0 100 80" aria-hidden="true"><g fill="#f5f2ea"><path d="M30 53 Q22 39 34 29 Q36 16 48 16 L50 9 L54 15 L59 9 L61 17 Q73 20 75 33 L87 26 L79 39 Q83 53 70 59 L68 69 L62 69 L61 61 L44 61 L43 69 L37 69 L36 59 Q32 57 30 53Z"/><circle cx="53" cy="27" r="2.2" fill="#222"/></g><path d="M61 25 L72 28 L61 32Z" fill="#e8a33d"/></svg>'];
+const LOAD_TIPS=[
+ {title:'競走馬の脚質',body:'育成を進めると競走馬のパラメータが明らかになっていきます。極秘調教で能力に合った脚質を選びましょう。また、脚質に合った能力を伸ばす調教をしましょう。'},
+ {title:'馬券のベット上限',body:'厩舎レベルに応じて、レースで馬券にベットできる合計メダル数の上限は増加していきます。初めは10枚ですが、レベル5で100枚に、レベル10以降は10ごとに増加、レベル60では最大30000枚までベット可能となります。'}];
 function showLoading(){
  let v=document.getElementById('loadVeil');
  if(!v){v=document.createElement('div');v.id='loadVeil';v.setAttribute('aria-hidden','true');document.body.appendChild(v)}
- const n=Math.abs(state?.clock||0)%3;
- v.innerHTML=(n===2?`<span class="staff-image portrait${Number(state?.secretary)||0}"></span>`:LOAD_MOTIFS[n])+'<p>NOW LOADING</p>';
+ const n=Math.abs(state?.clock||0)%3,tip=LOAD_TIPS[Math.abs(state?.clock||0)%LOAD_TIPS.length];
+ v.innerHTML=`<div class="load-board"><h4>${tip.title}</h4><p>${tip.body}</p><span class="load-chalk"></span></div>`+(n===2?`<span class="staff-image portrait${Number(state?.secretary)||0}"></span>`:LOAD_MOTIFS[n])+'<p>NOW LOADING</p>';
  v.classList.add('show');
  clearTimeout(loadVeilTimer);loadVeilTimer=setTimeout(()=>v.classList.remove('show'),650);
 }
@@ -909,7 +912,7 @@ function careRoom(kind,tab='通常',selected=0){
  const tags=t=>String(t).split(/[・/]/).map(x=>x.trim()).filter(Boolean).slice(0,2).map(x=>`<i>${esc(x)}</i>`).join('');
  let actions='';
  if(v&&v.id==='secret')actions=SECRET_CHOICES.map(([st,key],i)=>`<button class="care-order" onclick="${command(i)}" ${blocked?'disabled':''}><em class="care-chip">${tags(st+'・'+statNames[key])}</em><span>${esc(st)}</span><b>${signed(-8)}</b><small>◉ × 20</small></button>`).join('');
- else if(v&&v.id==='partner')actions=[1,2,3].map(n=>`<button class="care-order" onclick="${command(n-1)}" ${blocked?'disabled':''}><em class="care-chip">${tags(Object.keys(partnerEffects(v.card,state.progress.awake[v.card.id]||0)).map(k=>statNames[k]).join('・'))}</em><span>P調教${n}</span><b>${signed(-6)}</b><small>◉ × ${partnerFee(v.card,n)}</small></button>`).join('');
+ else if(v&&v.id==='partner')actions=partnerTiers(v.card).map(n=>{const aw=state.progress.awake[v.card.id]||0,un=partnerUnlock(v.card,n),locked=aw<un;return `<button class="care-order" onclick="${command(n-1)}" ${blocked||locked?'disabled':''}><em class="care-chip">${tags(partnerTierLabel(v.card,n,aw))}</em><span>P調教${n}</span><b>${signed(-6)}</b><small>◉ × ${partnerFee(v.card,n)}${locked?` · 覚醒${un}で開放`:''}</small></button>`}).join('');
  else if(v)actions=(multi?[0,1,2]:[1]).map(s=>`<button class="care-order" onclick="${command(s)}" ${blocked?'disabled':''}>${multi?'<em class="care-chip level'+s+'">'+tags(s===0?v.effect.split('・')[0]+'・調子回復':v.effect)+'</em>':''}<span>${multi?['馬なり','強め','一杯'][s]:trainMode?'調教する':'与える'}</span><b>${signed(multi?trainingWeight(v.id,s):v.weight)}</b><small>${v.cost?'◉ × '+v.cost:v.id==='feast'?'勝利特典':'所持 '+(state.progress.inventory[v.id===3?'feed':v.id]||0)+'個'}</small></button>`).join('');
  const recommended=trainMode?recommendedCourse(h):1;
  const tabs=trainMode?'':`<div class="care-tabs">${['通常','農園','プレゼント'].map(t=>`<button aria-pressed="${t===tab}" onclick="${pick(0,t)}">${t}</button>`).join('')}</div>`;
@@ -921,7 +924,7 @@ function careFruit(id){
 }
 
 function openMenu(k){if(k==="train"||k==="feed")return careRoom(k);let h=current();if(!h)return;let label='',body='';const syms=['🌿','🟫','⛰','🏊','🚧','🌳','🪵','🏇'];if(k==='condition'){label='デビュー・条件戦';body=`<p class="notice">条件戦で3勝すると入厩します。勝つごとにクラスが上がり、次のレースを6つの中から選べます。条件戦では現役50週を消費しません。</p><h3>${esc(h.name)}　${h.conditionResults.length}戦 · ${h.conditionWins}勝</h3>${h.debutDone?'':conditionGrid(h)}${debutHistory(h)}${h.debutDone?`<p class="notice">入厩決定！ スタッフ：${rank(h)}</p>${h.spent===0&&!h.entry&&!h.ageSelected?`<label>入厩区分<select id="startAge"><option value="3">3歳（クラシック路線）</option><option value="4">古馬</option></select></label>`:''}<button class="gold" onclick="if(document.getElementById('startAge')){current().bornYear=state.yearStart+Math.floor(state.clock/52)-(Number(document.getElementById('startAge').value)-3);current().ageSelected=true;render()}closeMenu()">育成へ</button>`:`<button class="gold" onclick="startCondition(false)">結果だけ見る（スキップ）</button>`}`}else if(k==='race'&&h.entry&&['招待','決勝'].includes(races.find(r=>r.id===h.entry.id)?.grade)){label=gradeLabel('招待')+' '+(races.find(r=>r.id===h.entry.id)?.grade==='決勝'?'SWBC':'WBC');body=wbcWaiting(h)}
-else if(k==='race'){label='出走登録';body=h.entry?`<p class="notice">${esc(races.find(r=>r.id===h.entry.id).name)} / ${dateLabel(h.entry.at)}</p><button class="gold" onclick="raceWeek()">${raceAction(h)}</button><button onclick="closeMenu()">今週の育成に戻る</button><button onclick="closeMenu();cancelEntry()">登録を取り消す</button>`:`<p class="notice">レースを登録後、開催週に週送りするとレースが始まります。調教・飼葉は登録後も可能です。</p>`+calendarRaces.filter(r=>programmeDate(r)!==null).sort((a,b)=>programmeDate(a)-programmeDate(b)).map(r=>{let reason=eligible(h,r,programmeDate(r));return `<div class="race program-race" data-program="${r.id}"><div><span class="grade">${gradeLabel(r.grade)}</span>　<b>${esc(r.name)}</b><small style="display:block">${dateLabel(programmeDate(r))}　${r.apt} ${r.distance}m　${r.course||''}　${titles.some((t,i)=>h.favourites?.includes(i)&&t.ids.some(id=>titleRaceKey(id)===titleRaceKey(r.id)))?'★目標レース':''}　${reason||(recommendedRace(h,r,programmeDate(r))?'<span class="osusume">オススメ</span>':'登録可能')}</small></div><button ${reason?'disabled':''} onclick="prepareEntry('${r.id}',${programmeDate(r)})">登録</button></div>`}).join('')}else if(k==='center'){label='トレセン';const why=a=>centreReason(h,a);body=h.centerJob?`<p class="notice">委託中：残り ${h.centerJob.left}週。週送りで進行します。</p><button onclick="finishCentreNow()" ${state.progress.centreKeys?'':'disabled'}>即完了キーを使用（残り${state.progress.centreKeys||0}個）</button>`:`<div class="center-grid">${[['rest','コンディション調整'],['weight','馬体重増加'],['speed','スピード訓練'],['stamina','スタミナ訓練'],['start','スタート強化'],['power','勝負根性強化'],['burst','瞬発力強化'],['long','長期育成（25週）'],...Object.entries(trainers).map(([id,[name,r]])=>[id,name+' · シルバー'+r+' / 馬封石'+(r===10?5:2)+'個'])].map(([a,n])=>`<button ${why(a)?'disabled':''} onclick="menuAction('center','${a}')">${n}${trainers[a]?'':a==='long'?' · 5000枚':['rest','weight'].includes(a)?' · 1000枚':' · 馬封石2個'}${why(a)?`<small class="centre-why">${esc(why(a))}</small>`:''}</button>`).join('')}</div>`}else if(k==='rest'){label='放牧';body=`<p class="notice">放牧中は残り育成週を消費せず、週送りに合わせて休養します。入厩で復帰できます。</p><button class="gold" onclick="closeMenu();pasture()" ${!ready(h)||h.entry||h.trainUsed||h.feedUsed?'disabled':''}>放牧する</button>`}else if(k==='history'){label='競走成績';body=h.results.length?historyTable(h):'出走記録はまだありません。'}else if(k==='pedigree'){label='血統表';body=`<table><tbody>${Array.from({length:6},(_,i)=>h.ancestry[i]||[]).map((r,i)=>`<tr><th>${i}代</th><td>${r.map(n=>esc(n||'不明')).join(' / ')||'未登録'}</td></tr>`).join('')}</tbody></table>`}else if(k==='detail'){label='競走馬詳細';body=detailSheet(h)}else if(k==='titles'){label='タイトル';body=titleTable(h)}else if(k==='traits'){label='特性';body=traitSheet(h)+`<p>特性：<b>${esc(h.trait||'なし')}</b>${h.traitEvolved?'（進化済）':''}</p><p>脚質：${esc(h.specialStyle||h.style)}${h.specialStyle?'（特殊脚質）':''} ／ 基本脚質 ${esc(h.style)}</p><p>芝・ダート適性：${h.dualSurface?'芝◎ ／ ダート◎（両適性・最高段階）':h.apt}</p>${h.legendOrigin?(()=>{const s=studs.find(v=>v.id===h.legendOrigin);return s?`<p>レジェンド生産：${esc(s.name)}（スキル ${esc(s.source?.[4]||'')} ／ 特性 ${esc(s.source?.[5]||'')}）</p>`:''})():''}`}else if(k==='hint'){label='育成アドバイス';body=`<div class="sec-bubble"><span class="staff-image portrait${Number(state.secretary)||0}"></span><p><b>${esc(secretaries[state.secretary||0])}</b>「${esc(fatigueWord(h))}${h.condition<60?'調子を整えてからレースへ向かいましょう。':'調子を保ちつつ、適性に合ったレースを目指しましょう。'}」</p></div><p>スタッフ評価：${rank(h)}</p>`}else if(k==='expedition'){label='遠征';body=expeditionPanel(h)}else{label='競走馬メニュー';body=`<div class="center-grid"><button onclick="openMenu('detail')">競走馬詳細</button><button onclick="openMenu('titles')">タイトル</button><button onclick="openMenu('center')">トレセン</button><button onclick="openMenu('expedition')">遠征</button><button onclick="openMenu('detail')">主戦騎手</button><button onclick="transferToBreeding()">引退・繁殖入り</button></div>`}
+else if(k==='race'){label='出走登録';body=h.entry?`<p class="notice">${esc(races.find(r=>r.id===h.entry.id).name)} / ${dateLabel(h.entry.at)}</p><button class="gold" onclick="raceWeek()">${raceAction(h)}</button><button onclick="closeMenu()">今週の育成に戻る</button><button onclick="closeMenu();cancelEntry()">登録を取り消す</button>`:`<p class="notice">レースを登録後、開催週に週送りするとレースが始まります。調教・飼葉は登録後も可能です。</p>`+calendarRaces.filter(r=>programmeDate(r)!==null).sort((a,b)=>programmeDate(a)-programmeDate(b)).map(r=>{let reason=eligible(h,r,programmeDate(r));return `<div class="race program-race" data-program="${r.id}"><div><span class="grade">${gradeLabel(r.grade)}</span>　<b>${esc(r.name)}</b><small style="display:block">${dateLabel(programmeDate(r))}　${r.apt} ${r.distance}m　${r.course||''}　${titles.some((t,i)=>h.favourites?.includes(i)&&t.ids.some(id=>titleRaceKey(id)===titleRaceKey(r.id)))?'★目標レース':''}　${reason||(recommendedRace(h,r,programmeDate(r))?'<span class="osusume">オススメ</span>':'登録可能')}</small></div><button ${reason?'disabled':''} onclick="prepareEntry('${r.id}',${programmeDate(r)})">登録</button></div>`}).join('')}else if(k==='center'){label='トレセン';const why=a=>centreReason(h,a);body=h.centerJob?`<p class="notice">委託中：残り ${h.centerJob.left}週。週送りで進行します。</p><button onclick="finishCentreNow()" ${state.progress.centreKeys?'':'disabled'}>即完了キーを使用（残り${state.progress.centreKeys||0}個）</button>`:`<div class="center-grid">${[['rest','コンディション調整'],['weight','馬体重増加'],['speed','スピード訓練'],['stamina','スタミナ訓練'],['start','スタート強化'],['power','勝負根性強化'],['burst','瞬発力強化'],['long','長期育成（25週）'],...Object.entries(trainers).map(([id,[name,r]])=>[id,name+' · シルバー'+r+' / 馬封石'+(r===10?5:2)+'個'])].map(([a,n])=>`<button ${why(a)?'disabled':''} onclick="menuAction('center','${a}')">${n}${trainers[a]?'':a==='long'?' · 5000枚':['rest','weight'].includes(a)?' · 1000枚':' · 馬封石2個'}${why(a)?`<small class="centre-why">${esc(why(a))}</small>`:''}</button>`).join('')}</div>`}else if(k==='rest'){label='放牧';body=`<p class="notice">放牧中は残り育成週を消費せず、週送りに合わせて休養します。入厩で復帰できます。</p><button class="gold" onclick="closeMenu();pasture()" ${!ready(h)||h.entry||h.trainUsed||h.feedUsed?'disabled':''}>放牧する</button>`}else if(k==='history'){label='競走成績';body=h.results.length?historyTable(h):'出走記録はまだありません。'}else if(k==='pedigree'){label='血統表';body=`<table><tbody>${Array.from({length:6},(_,i)=>h.ancestry[i]||[]).map((r,i)=>`<tr><th>${i}代</th><td>${r.map(n=>esc(n||'不明')).join(' / ')||'未登録'}</td></tr>`).join('')}</tbody></table>`}else if(k==='detail'){label='競走馬詳細';body=detailSheet(h)}else if(k==='titles'){label='タイトル';body=titleTable(h)}else if(k==='traits'){label='特性';body=traitSheet(h)+`<p>特性：<b>${esc(h.trait||'なし')}</b>${h.traitEvolved?'（進化済）':''}</p><p>脚質：${esc(h.specialStyle||h.style)}${h.specialStyle?'（特殊脚質）':''} ／ 基本脚質 ${esc(h.style)}</p><p>芝・ダート適性：${h.dualSurface?'芝◎ ／ ダート◎（両適性・最高段階）':h.apt}</p>${h.legendOrigin?(()=>{const s=studs.find(v=>v.id===h.legendOrigin);return s?`<p>レジェンド生産：${esc(s.name)}（スキル ${esc(s.source?.[4]||'')} ／ 特性 ${esc(s.source?.[5]||'')}）</p>`:''})():''}`}else if(k==='hint'){label='育成アドバイス';body=`<div class="sec-bubble"><span class="staff-image portrait${Number(state.secretary)||0}"></span><p><b>${esc(secretaries[state.secretary||0])}</b>「${esc(fatigueWord(h))}${h.condition<60?'調子を整えてからレースへ向かいましょう。':'調子を保ちつつ、適性に合ったレースを目指しましょう。'}」</p></div><p>スタッフ評価：${rank(h)}</p>`}else if(k==='expedition'){label='遠征';body=expeditionPanel(h)}else{label='競走馬メニュー';body=`<div class="center-grid"><button onclick="openMenu('detail')">競走馬詳細</button><button onclick="openMenu('titles')">タイトル</button><button onclick="openMenu('center')">トレセン</button><button onclick="openMenu('expedition')">遠征</button><button onclick="openMenu('detail')">主戦騎手</button><button onclick="wbcEntryScreen()">WBC／SWBC出走登録</button><button onclick="transferToBreeding()">引退・繁殖入り</button></div>`}
 if(k==='history')body=`<div class="race-ledger">${gradeResults(h)}<section>${body}</section></div>`;
 if(k==='detail')body+=`<section class="identification"><h3>個体情報</h3>${horseFigure(h)}<p>${lookLabel(h)}</p><p>現在 ${h.weight}kg ／ ベスト ${h.ideal}kg</p></section>`;
 if(k==='detail')body+=jockeyPanel(h)+`<div class="row"><button onclick="openMenu('history')">戦績</button><button onclick="openMenu('pedigree')">血統</button><button onclick="openMenu('titles')">タイトル</button><button onclick="openMenu('expedition')">遠征</button></div>`;
@@ -936,6 +939,7 @@ if(k==='condition'&&h.debutDone)body+=`<p class="muted">調教パートナー：
 if(k==='center'&&!h.centerJob)body='<p>基本メニューはセレブランク シルバー2で開放。シルバー10特訓は各馬合計3回まで。</p>'+body;
 if(k==='detail'&&!h.debutDone&&!h.legendOrigin)body='<p class="notice">能力は条件戦で3勝し、入厩した後に少しずつ判明します。</p>'+body;if(k==='detail')body+=`<p>${esc(h.whiteMark||'白斑なし')} · 特性 ${esc(h.trait||'なし')}${h.traitEvolved?'（進化）':''}</p>`;
 if(k==='race'){const rights=invitationBalance(h);body='<p class="notice">出走権　WBC '+rights.wbc+'回 ／ SWBC '+rights.swbc+'回　·　WBCは種目ごとに数週おきに開催、SWBCは毎週開催</p>'+body}
+if(k==='race'&&!h.entry)body='<button class="gold wbc-reg-open" onclick="wbcEntryScreen()">WBC／SWBC 出走登録</button>'+body;
 if(k==='detail'&&h.bredHere)body+='<button onclick="playGrowth(current())">成長シーンを見直す</button>';if(k==='detail')body+='<button onclick="readingDialog()">実況用の読み</button>';
 if(k==='history'&&h.conditionResults.length)body+='<h3>入厩前の条件戦</h3>'+debutHistory(h);
 
@@ -1581,7 +1585,7 @@ function prepareEntry(id,at){
   if(!h||!r||h.entry)return;at??=nextDate(r);if(eligible(h,r,at))return;
   const controls=`<label>作戦<select id="entryStyle">${styles.map(k=>`<option ${k===h.style?'selected':''}>${k}</option>`).join('')}</select></label>
     ${Number.isInteger(h.regularRider)?'<label>主戦時の仕掛け<select id="timing"><option>普通</option><option>早め</option><option>遅め</option></select></label>':''}
-    ${singleRemaining(h,r)>0?`<label><input id="soloEntry" type="checkbox">単独挑戦 · 残り ${Number.isFinite(singleRemaining(h,r))?singleRemaining(h,r):'∞'}回</label>`:''}`;
+    ${singleRemaining(h,r)>0?`<label><input id="soloEntry" type="checkbox" ${wbcSoloPref[r.id]?'checked':''}>単独挑戦 · 残り ${Number.isFinite(singleRemaining(h,r))?singleRemaining(h,r):'∞'}回</label>`:''}`;
   facilityView('entry','出走登録',`<div class="runner-console">${runnerFile(h)}<section class="folio-page">${raceFolio(h,r,at)}<div class="board-wrap">${raceBoard(h,r,at)}${boardSide(h,r,at)}</div><div class="folio-controls">${controls}</div><div class="folio-actions"><button onclick="openMenu('race')">番組に戻る</button><button class="gold" onclick="confirmEntry('${id}',${at})">登録する</button></div></section></div>`);
 }
 let entryPending=null;
@@ -1610,8 +1614,8 @@ function finalizeEntry(){
   if(current()?.entry?.id===id){current().tactics=tactics;state.tab='stable';render();openMenu('race')}
 }
 
-let wbcCdTimer=0;
-function render(){closeProgramSplash();stopH3DStages();clearInterval(wbcCdTimer);document.body.dataset.screen=state.tab;$('app').innerHTML=({home,stable,breed,records,settings,campaign,studbook}[state.tab]||stable)();initStableH3D();startWbcCd();$('app').className=['home','stable'].includes(state.tab)?'':'secondary-page';document.body.classList.toggle('home-mode',state.tab==='home');save()}
+let wbcCdTimer=0,wbcRegTimer=0;let wbcSoloPref={};
+function render(){closeProgramSplash();stopH3DStages();clearInterval(wbcCdTimer);clearInterval(wbcRegTimer);document.body.dataset.screen=state.tab;$('app').innerHTML=({home,stable,breed,records,settings,campaign,studbook}[state.tab]||stable)();initStableH3D();startWbcCd();$('app').className=['home','stable'].includes(state.tab)?'':'secondary-page';document.body.classList.toggle('home-mode',state.tab==='home');save()}
 const oldRivals=['ブルーコメット','ミッドナイト','アークレイ','シルバーフォグ','オーシャンベル','ヴァーミリオン','グリーンリーフ','サンダーライト','アルバローザ'];
 const rivalNames=['トウカイテイオー','スペシャルウィーク','グラスワンダー','ナリタブライアン','エルコンドルパサー','オグリキャップ','メジロマックイーン','テイエムオペラオー','シンボリルドルフ'];
 function validSave(s){
@@ -2052,13 +2056,49 @@ async function setRegularRider(){
  if(!ready(h)||h.entry||ownerRank()<4||h.regularRider===v||!riders[v]||state.progress.gems<1||!await askOwner('馬封石1個で主戦騎手を契約しますか？'))return;state.progress.gems--;
  h.regularRider=v;render();const view=$('menuDialog').dataset.view;if($('menuDialog').open&&view==='detail')openMenu('detail');else if($('menuDialog').open&&view==='finalResult')openMenu('condition');else showExtra('office');
 }
+/* ===== ラウンド50：主戦騎手設定画面（+版証拠：通算成績表示＋カナ索引タブ＋クリア／決定する） ===== */
+let jockeyPick=null,jockeyTab='ア',jockeyReturn='detail';
+const JOCKEY_KANA50=[['星野','ハ'],['森川','マ'],['沢村','サ'],['月島','タ'],['朝霧','ア'],['橘','タ'],['桐生','カ'],['柊','ハ'],['水城','マ'],['鷹野','タ'],['御影','マ'],['宗像','マ']];
+function riderKanaRow(i){const s=riders[i][0].split(' ')[0];const hit=JOCKEY_KANA50.find(([n])=>s.startsWith(n));return hit?hit[1]:'ア'}
+function riderCareer(i){
+ const name=riders[i][0];let starts=0,winsN=0;
+ for(const h of allHorses())for(const r of h.results)if(r.rider===name){starts++;if(r.place===1)winsN++}
+ return {starts,wins:winsN,rate:starts?(winsN/starts*100).toFixed(1):null};
+}
+function openJockeyScreen(ret){
+ const h=current();if(!h)return;
+ jockeyReturn=ret||'detail';
+ jockeyPick=Number.isInteger(h.regularRider)?h.regularRider:null;
+ jockeyTab=jockeyPick!=null?riderKanaRow(jockeyPick):'ア';
+ jockeyScreen();
+}
+function jockeyScreen(){
+ const h=current();if(!h)return;
+ const tabs=['ア','カ','サ','タ','ナ','ハ','マ','ヤ','ラ','ワ'];
+ if(!tabs.includes(jockeyTab))jockeyTab='ア';
+ const list=riders.map((x,i)=>({x,i})).filter(({i})=>riderKanaRow(i)===jockeyTab);
+ const c=jockeyPick!=null?riderCareer(jockeyPick):null;
+ const left=jockeyPick!=null?`<div class="jockey-photo"><span class="rider-avatar big a${jockeyPick%6}">${esc(riders[jockeyPick][0].slice(0,1))}</span><b>${esc(riders[jockeyPick][0])}</b><small>得意 ${esc(riders[jockeyPick][1])}・${esc(riders[jockeyPick][2])} ／ ${esc(riders[jockeyPick][3])}</small></div><div class="jockey-career"><h4>通算成績</h4><dl><dt>勝利数</dt><dd>${c.wins} 勝</dd><dt>勝率</dt><dd>${c.rate==null?'—':c.rate+' %'}</dd><dt>騎乗数</dt><dd>${c.starts} 戦</dd></dl></div>`:'<p class="muted">主戦騎手は未設定です。右のリストから騎手を選んでください。</p>';
+ facilityView('jockey','主戦騎手設定',`<p class="acc-lead">主戦騎手にする騎手を選択する画面です</p><div class="jockey-wrap"><section class="jockey-left">${left}<button type="button" onclick="jockeyClear()">クリア</button></section><section class="jockey-main"><div class="jockey-tabs">${tabs.map(t=>`<button type="button" class="${t===jockeyTab?'on':''}" onclick="jockeyTab='${t}';jockeyScreen()">${t}</button>`).join('')}</div><div class="jockey-list">${list.map(({x,i})=>`<button type="button" class="jockey-row ${i===jockeyPick?'sel':''}" onclick="jockeyPick=${i};jockeyScreen()"><span class="rider-avatar a${i%6}">${esc(x[0].slice(0,1))}</span><span class="jockey-row-name"><b>${esc(x[0])}</b><small>得意 ${esc(x[1])}・${esc(x[2])}</small></span>${h.regularRider===i?'<em>主戦</em>':''}</button>`).join('')||'<p class="muted">この行の騎手はいません。</p>'}</div><button type="button" class="gold jockey-decide" onclick="jockeyDecide()">決定する</button></section></div>`,'戻る');
+}
+function jockeyClear(){jockeyPick=null;jockeyScreen()}
+function jockeyReturnOpen(){if(jockeyReturn==='condition')openMenu('condition');else openMenu('detail')}
+async function jockeyDecide(){
+ const h=current();if(!h)return;const v=jockeyPick;
+ if(v==null){if(Number.isInteger(h.regularRider)){h.regularRider=null;save();render()}jockeyReturnOpen();return}
+ if(h.regularRider===v){jockeyReturnOpen();return}
+ const finalCtx=h.debutReport&&h.debutDone;
+ if(ownerRank()<4||state.progress.gems<1||(!finalCtx&&(!ready(h)||h.entry)))return;
+ if(!await askOwner('馬封石1個で主戦騎手を契約しますか？'))return;
+ state.progress.gems--;h.regularRider=v;save();render();jockeyReturnOpen();
+}
 async function partnerWorkout(fromMenu=false,tier=1){
  const h=current(),partner=studs.find(s=>s.id===(fromMenu?h?.partner:$('partnerPick')?.value));
  if(!ready(h)||ownerRank()<3||h.trainUsed||!partner||!unlocked(partner))return;
  const level=state.progress.awake[partner.id]||0;
- tier=[1,2,3].includes(tier)?tier:1;if(!await spend(fromMenu?partnerFee(partner,tier):workoutFee(partner,level),'P調教'+tier))return;
+ tier=[1,2,3].includes(tier)?tier:1;if(!partnerTiers(partner).includes(tier))return;if(partnerUnlock(partner,tier)>level)return;if(!await spend(fromMenu?partnerFee(partner,tier):workoutFee(partner,level),'P調教'+tier))return;
  const before=workoutSnapshot(h);h.partner=partner.id;h.trainUsed=true;h.training++;
- const tierScale=fromMenu?[1,1.5,2][tier-1]:1;for(const [key,gain] of Object.entries(partnerEffects(partner,level)))h.stats[key]=clamp(h.stats[key]+Math.round(gain*tierScale*10)/10,0,h.cap);h.weight=Math.max(h.ideal-35,h.weight-6);h.fatigue=clamp(h.fatigue+12);
+ const tierScale=fromMenu?[1,1.5,2][tier-1]:1;const pov=partnerOverride(partner);const gains=pov&&fromMenu?(tier===1?{power:3+level}:{power:3+level,temper:1+Math.floor(level/2)}):partnerEffects(partner,level);for(const [key,gain] of Object.entries(gains))h.stats[key]=clamp(h.stats[key]+Math.round(gain*tierScale*10)/10,0,h.cap);if(pov&&fromMenu&&tier===1)h.condition=clamp(h.condition+10);h.weight=Math.max(h.ideal-35,h.weight-6);h.fatigue=clamp(h.fatigue+12);
  if(level===4&&partner.source?.[3]&&!partner.source[3].includes('なし'))h.specialStyle=partner.source[3];
  recordWorkout(h,partner.name+'とパートナー調教',before);log(h.name+'：'+partner.name+'と調教');render();if(fromMenu){closeMenu();if(!state.skipCare)careReceipt(h,before,'パートナー調教')}else showExtra('office');
 }
@@ -2171,7 +2211,8 @@ function filterArchive(){
 const tipKinds=['単勝','複勝','枠連','馬連','馬単','ワイド','3連複','3連単','サイド','トライ','メイクライド','複権ライド'];
 const TIP_NORMAL=['単勝','複勝','枠連','馬連','馬単','ワイド','3連複','3連単'],TIP_SPECIAL=['サイド','トライ','メイクライド','複権ライド'];
 const BET_WEEKLY=32,PAYOUT_CAP=1000000;
-function betLimit(){return 100*stableLevel()}
+function betLimit(){/* ラウンド50：+版ローディングTips原文に基づく段階式（初期10枚／Lv5で100枚／Lv60で最大30,000枚を確認。中間の10Lv帯は未確認のため補間） */
+ const lv=stableLevel();return lv<5?10:lv<10?100:lv<20?1000:lv<30?3000:lv<40?5000:lv<50?10000:lv<60?20000:30000}
 function betRaces(){return currentProgram().filter(r=>!['招待','決勝'].includes(r.grade))}
 function ownEntrants(r,at){return state.horses.filter(h=>h.entry?.id===r.id&&h.entry.at===at)}
 function betField(r,at=state.clock){const own=ownEntrants(r,at);if(own.length)return [...own.map(v=>({name:v.name,ability:morningEstimate(v),own:true})),...rivalField(r,at,own).map(v=>({name:v.name,ability:v.ability,kind:v.kind}))];return rivalField(r,at,[],12).map(v=>({name:v.name,ability:v.ability,kind:v.kind}))}
@@ -2890,7 +2931,7 @@ function showRace(replay){
     if(t<1){requestAnimationFrame(frame);return}
     const ownInRace=finish.some(v=>v.own),earnedMedals=(replay.earned||[]).reduce((n,e)=>{const m=/賞金\s*([\d,]+)枚/.exec(e);return n+(m?Number(m[1].replace(/,/g,'')):0)},0);
     const debutHorse=replay.debut?state.horses.find(x=>x.id===replay.debut):null;
-    const resultActions=`<div class="result-actions"><button onclick="showExtra('predict')">購入馬券一覧</button>${replay.archive?'':`<button onclick="replayLastRace()">レースリプレイ</button>`}${replay.debut&&debutHorse&&!debutHorse.debutDone?`<button class="gold" onclick="omakaseCondition('${replay.debut}')">全レースおまかせ</button>`:''}${ownInRace&&finish[0].own&&['GI','国際GI','GII','GIII','重賞','OP'].includes(replay.grade)&&!replay.simulation&&!replay.spectate?`<button class="gold" onclick="suggestNextRace()">次走提案</button>`:''}</div>`;
+    const resultActions=`<div class="result-actions"><button onclick="showExtra('predict')">購入馬券一覧</button>${replay.archive?'':`<button onclick="replayLastRace()">レースリプレイ</button>`}${replay.debut&&debutHorse&&!debutHorse.debutDone?`<button class="gold" onclick="omakaseCondition('${replay.debut}')">全レースおまかせ</button>`:''}${ownInRace&&finish[0].own&&['GI','国際GI','GII','GIII','重賞','OP'].includes(replay.grade)&&!replay.simulation&&!replay.spectate?`<button class="gold" onclick="suggestNextRace()">次走提案</button>`:''}${ownInRace&&replay.grade==='決勝'&&!replay.simulation&&!replay.spectate&&!replay.archive?wbcBuyButton(replay,finish):''}</div>`;
     $('raceResult').innerHTML=`<h3 class="result-head">レース結果をお知らせします</h3>${ownInRace?`<p class="result-earned">獲得メダル ${earnedMedals.toLocaleString()}枚</p>`:''}${replay.spectate?'<p class="notice">観戦のみの表示です。戦績や育成状態に反映されません。</p>':replay.simulation?'<p class="notice">試走結果は戦績や育成状態に反映されません。</p>':''}
       <div class="result-tabs"><button aria-pressed="true" onclick="resultTab(this,'order')">結果</button><button aria-pressed="false" onclick="resultTab(this,'earn')">獲得情報</button><button aria-pressed="false" onclick="resultTab(this,'pay')">配当</button></div><div class="result-pane" data-pane="order"><table><thead><tr><th>着順</th><th>馬番</th><th>馬名</th><th>タイム</th><th>着差</th><th>オッズ</th></tr></thead><tbody>
       ${finish.map((v,i)=>`<tr><td>${i+1}</td><td>${lanes.indexOf(v)+1}</td><td>${esc(v.name)}${v.own?' <span class="tag">YOUR HORSE</span>':''}</td><td>${clockTime(timeAt(i))}</td><td>${i?marginLabel(timeAt(i)-timeAt(i-1)):'—'}</td><td>${esc(v.odds||'—')}</td></tr>`).join('')}</tbody></table></div><div class="result-pane" data-pane="earn" hidden>${(replay.earned||[]).length?replay.earned.map(e=>`<p>${esc(e)}</p>`).join(''):'<p class="muted">今回の獲得はありません。</p>'}</div><div class="result-pane" data-pane="pay" hidden>${payoutTable(replay,lanes)}</div>${resultActions}`;
@@ -3219,6 +3260,24 @@ function wbcWaiting(h){
  const r=races.find(x=>x.id===h.entry.id),left=h.entry.at-state.clock,name=r.grade==='決勝'?'SWBC':'WBC';
  return `<div class="wbc-wait"><p class="wbc-title">${name}遠征中</p><p>${esc(r.name)}　極東競馬場・${r.apt}${r.distance}m・夜・12頭立て</p><p class="wbc-count">${left>0?'発走まで あと'+left+'週':'今週発走'}</p><p class="wbc-count-rt">締切まで あと ${wbcCdText(h)}</p><p>発走までしばらくお待ちください。</p><button class="gold" onclick="raceWeek()">${left>0?'発走週まで進めて観戦する':'観戦する'}</button><button onclick="closeMenu();cancelEntry()">エントリーを取り消す</button></div>`;
 }
+/* ===== ラウンド50：WBC／SWBC出走登録画面（+版証拠：全カテゴリ一覧＋実時間カウントダウン＋単独出走トグル） ===== */
+const WBC_CATS50=[['inviteS','WBCS'],['wbcM','WBCM'],['wbcC','WBCC'],['wbcT','WBCT'],['inviteL','WBCL'],['inviteD','WBCD']];
+function wbcRegDue(r){return Date.now()+Math.max(0,nextDate(r)-state.clock)*3600000}
+function wbcRegCdText(due){const s=Math.max(0,Math.floor((due-Date.now())/1000));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':')}
+function wbcEntryScreen(){
+ const h=current();if(!h)return;
+ const rights=invitationBalance(h);
+ const row=(r,cat)=>{
+  const at=nextDate(r),mine=h.entry?.id===r.id,why=mine?'':(h.entry?'すでに別のレースに登録済みです':eligible(h,r,at));
+  const due=mine&&h.entry.rtDue?h.entry.rtDue:wbcRegDue(r),rem=singleRemaining(h,r),soloOn=!!wbcSoloPref[r.id];
+  return `<div class="wbc-reg-row"><div class="wbc-reg-head"><span class="wbc-cat">${cat}</span><b>${esc(r.name)}</b><span class="wbc-reg-spec">${esc(r.apt)} ${r.distance}m</span></div><p class="wbc-reg-cd">発走まで <b data-wbc-reg-due="${due}">${wbcRegCdText(due)}</b><small>（${dateLabel(at)}開催）</small></p><div class="wbc-reg-foot"><span class="wbc-solo">単独出走 <button type="button" class="wbc-toggle ${soloOn?'on':''}" aria-pressed="${soloOn}" ${rem>0?'':'disabled'} onclick="wbcSoloPref['${r.id}']=!wbcSoloPref['${r.id}'];wbcEntryScreen()">${soloOn?'ON':'OFF'}</button><small>${rem>0?(Number.isFinite(rem)?'残り '+rem+' 回':'無制限'):'利用不可'}</small></span>${mine?'<span class="tag">登録済み</span>':`<button class="gold" ${why?'disabled':''} onclick="prepareEntry('${r.id}',${at})">出走登録</button>`}</div>${why?`<p class="wbc-reg-why">${esc(why)}</p>`:''}</div>`;
+ };
+ const swbc=races.find(r=>r.grade==='決勝');
+ const body=`<p class="notice">WBCまたはSWBCに出走登録ができます。　出走権　WBC ${rights.wbc}回 ／ SWBC ${rights.swbc}回</p>${swbc?`<div class="wbc-reg-group swbc"><h3>SWBC</h3>${row(swbc,'SWBC')}</div>`:''}<div class="wbc-reg-group"><h3>WBC</h3>${WBC_CATS50.map(([id,cat])=>{const r=races.find(x=>x.id===id);return r?row(r,cat):''}).join('')}</div>`;
+ facilityView('wbcEntry','WBC／SWBC出走登録',body,'戻る');
+ clearInterval(wbcRegTimer);
+ wbcRegTimer=setInterval(()=>{const els=document.querySelectorAll('[data-wbc-reg-due]');if(!els.length){clearInterval(wbcRegTimer);return}els.forEach(el=>{el.textContent=wbcRegCdText(Number(el.dataset.wbcRegDue))})},500);
+}
 function weekGrid(h){
  const month=programMonth||months[state.clock%52][0],weeks=[];for(let w=0;w<52;w++)if(months[w][0]===month)weeks.push(w);
  const year=state.yearStart+Math.floor(state.clock/52);
@@ -3392,7 +3451,7 @@ function stockDetail(id){
  const breedable=['牡','牝','牡・牝'].includes(h.sex);
  facilityView('stock',h.name,`<div class="stock-detail"><div class="stock-card r-${displayRarity(h)}">${cardFace(h)}<div class="card-bars"><div class="cb-row"><span>覚醒数</span>${awakeDots(a)}${a<4?`<span class="cb-arrow">→</span><span class="cb-next">${awakeDots(a+1)}</span>`:''}</div><div class="cb-row"><span>Lv.${cardLv(h)}</span><span class="cb-bar"><i style="width:${cardLv(h)}%"></i></span><span>/ 100</span></div><div class="cb-row"><span>生産チャージ</span><span class="cb-bar charge"><i style="width:${Math.min(100,Math.floor(chargeOf(id)))}%"></i></span><span>${chargeOf(id)>=100?'MAX':Math.floor(chargeOf(id))+'%'}</span></div></div></div>
  <div><div class="stock-actions"><button ${owned&&breedable?'':'disabled'} onclick="stockToBreed('${id}')">生産</button><button ${owned&&ownerRank()>=3&&current()&&!partnerLocked(current())?'':'disabled'} onclick="assignPartner('${id}');gameNotice('${esc(h.name)}を調教パートナーに設定しました。')">調教</button><button onclick="this.closest('.stock-detail').querySelector('.stock-tree').hidden^=1">血統</button><button ${owned?'':'disabled'} onclick="mergeScreen('${id}')">合成</button><button ${(p.cards[id]||0)>=2?'':'disabled'} onclick="sellCard('${id}')">売却</button></div>
- <dl class="param-tab"><dt>性別</dt><dd>${esc(h.sex)}</dd><dt>系統</dt><dd>${esc(h.line)}</dd><dt>距離</dt><dd>${h.distance}m</dd><dt>馬場</dt><dd>${esc(h.apt)}</dd><dt>所持</dt><dd>${p.cards[id]||0}枚</dd><dt>生産チャージ</dt><dd>${chargeOf(id)>=100?'MAX':Math.floor(chargeOf(id))+'%'}</dd><dt>特殊脚質</dt><dd>${esc(x[3]||'―')}</dd><dt>シリーズスキル</dt><dd>${esc(x[4]||'―')}</dd><dt>レジェンド特性</dt><dd>${esc(x[5]||'―')}</dd><dt>P調教</dt><dd>${Object.entries(partnerEffects(h,a)).map(([k,v])=>statNames[k]+'＋'+v).join(' ／ ')}（${[1,2,3].map(n=>partnerFee(h,n)).join('/')}枚）</dd></dl>
+ <dl class="param-tab"><dt>性別</dt><dd>${esc(h.sex)}</dd><dt>系統</dt><dd>${esc(h.line)}</dd><dt>距離</dt><dd>${h.distance}m</dd><dt>馬場</dt><dd>${esc(h.apt)}</dd><dt>所持</dt><dd>${p.cards[id]||0}枚</dd><dt>生産チャージ</dt><dd>${chargeOf(id)>=100?'MAX':Math.floor(chargeOf(id))+'%'}</dd><dt>特殊脚質</dt><dd>${esc(x[3]||'―')}</dd><dt>シリーズスキル</dt><dd>${esc(x[4]||'―')}</dd><dt>レジェンド特性</dt><dd>${esc(x[5]||'―')}</dd><dt>P調教</dt><dd>${Object.entries(partnerEffects(h,a)).map(([k,v])=>statNames[k]+'＋'+v).join(' ／ ')}（${partnerTiers(h).map(n=>partnerFee(h,n)).join('/')}枚）</dd></dl>
  <div class="stock-tree" hidden>${Array.from({length:5},(_,i)=>`<p>${i+1}代　${(h.ancestry[i+1]||[]).map(esc).join(' ／ ')||'未登録'}</p>`).join('')}</div></div></div><button onclick="homeInfo('collection')">図鑑へ戻る</button>`,'閉じる');
 }
 function stockToBreed(id){const h=studs.find(v=>v.id===id);if(!h)return;closeMenu();state.tab='breed';breedMode='normal';if(h.sex==='牝')breedM=id;else breedS=id;render()}
@@ -3435,7 +3494,14 @@ function recommendedCourse(h){
  const weakest=Object.entries(keys).sort((a,b)=>h.stats[a[1]]-h.stats[b[1]])[0];
  return Number(weakest?.[0]??0);
 }
+/* ラウンド50：パートナー調教のカード別上書き（+版証拠：URミドリマキバオーは250枚×2種・覚醒1/覚醒4で開放） */
+const PARTNER_OVERRIDES={'ミドリマキバオー':{fees:[250,250],unlock:[1,4],labels:['勝負根性・調子回復','勝負根性・気性改善']}};
+function partnerOverride(card){return PARTNER_OVERRIDES[card?.source?.[0]||card?.name||'']||null}
+function partnerTiers(card){const ov=partnerOverride(card);return ov?ov.fees.map((_,i)=>i+1):[1,2,3]}
+function partnerUnlock(card,tier){const ov=partnerOverride(card);return ov?(ov.unlock[tier-1]||0):0}
+function partnerTierLabel(card,tier,level){const ov=partnerOverride(card);return ov?ov.labels[tier-1]:Object.keys(partnerEffects(card,level)).map(k=>statNames[k]).join('・')}
 function partnerFee(card,tier){
+ const ov=partnerOverride(card);if(ov)return ov.fees[tier-1]??ov.fees[ov.fees.length-1];
  const m=String(card?.source?.[6]||'').match(new RegExp('(?:P調教|パートナー調教)'+tier+'(?:コスト)?\\s*(\\d+)枚'));
  return m?Number(m[1]):[15,30,60][tier-1]||15;
 }
@@ -3539,7 +3605,7 @@ function traitSheet(h){
 }
 function jockeyPanel(h){
  const name=Number.isInteger(h.regularRider)?riders[h.regularRider]?.[0]:null;
- return `<section class="jockey-panel"><h3>主戦騎手</h3><p><b>${name?esc(name):'未設定'}</b></p>${ownerRank()>=4?`<label>騎手<select id="regularRider">${riders.map(([n,k],i)=>`<option value="${i}" ${h.regularRider===i?'selected':''}>${esc(n)} · ${esc(k)}</option>`).join('')}</select></label><button onclick="setRegularRider()" ${!ready(h)||h.entry?'disabled':''}>契約する（馬封石1個）</button>`:'<p class="muted"><span class="ui-ico ico-lock"></span> セレブランク シルバー4で解禁</p>'}</section>`;
+ return `<section class="jockey-panel"><h3>主戦騎手</h3><p><b>${name?esc(name):'未設定'}</b></p>${ownerRank()>=4?`<button onclick="openJockeyScreen('detail')">主戦騎手設定</button>`:'<p class="muted"><span class="ui-ico ico-lock"></span> セレブランク シルバー4で解禁</p>'}</section>`;
 }
 function partnerLocked(h){return Boolean(h&&h.partner&&h.debutDone&&!h.debutReport)}
 function historyTable(h){
@@ -3554,7 +3620,7 @@ function finalResultView(h){
  const ageSel=h.spent===0&&!h.entry&&!h.ageSelected?`<label>入厩区分<select id="startAge"><option value="3">3歳（クラシック路線）</option><option value="4">古馬</option></select></label>`:'';
  return `<div class="final-result">${runnerFile(h)}<section class="final-main"><h3>条件戦・最終結果</h3><p class="final-score">${h.conditionResults.length}戦 ${h.conditionWins}勝</p>${debutHistory(h)}<div class="sec-bubble"><span class="staff-image portrait${sec}"></span><p><b>${esc(secretaries[sec])}</b>「${esc(potentialComment(h))}」</p></div>
  <div class="final-panels"><article><h4>調教パートナー設定</h4>${r3?`<select aria-label="調教パートナー" onchange="assignPartner(this.value)"><option value="">未設定</option>${studs.filter(unlocked).map(v=>`<option value="${v.id}" ${h.partner===v.id?'selected':''}>${esc(v.name)}</option>`).join('')}</select><small>入厩後は変更できません</small>`:'<p class="lock"><span class="ui-ico ico-lock"></span> セレブランク シルバー3</p>'}</article>
- <article><h4>主戦騎手設定</h4>${r4?`<p>${Number.isInteger(h.regularRider)?esc(riders[h.regularRider][0]):'未設定'}</p><select id="regularRider">${riders.map(([n,k],i)=>`<option value="${i}" ${h.regularRider===i?'selected':''}>${esc(n)} · ${esc(k)}</option>`).join('')}</select><button onclick="setRegularRider()">契約（馬封石1個）</button>`:'<p class="lock"><span class="ui-ico ico-lock"></span> セレブランク シルバー4</p>'}</article></div>
+ <article><h4>主戦騎手設定</h4>${r4?`<p>${Number.isInteger(h.regularRider)?esc(riders[h.regularRider][0]):'未設定'}</p><button onclick="openJockeyScreen('condition')">主戦騎手設定</button>`:'<p class="lock"><span class="ui-ico ico-lock"></span> セレブランク シルバー4</p>'}</article></div>
  ${ageSel}<button class="enter-stable" onclick="enterStable()">入厩</button></section></div>`;
 }
 async function enterStable(){
@@ -3737,6 +3803,19 @@ function favouriteTitle(i,on){
 function legendRight(h){
  const last=h.results.at(-1);
  return Boolean(h.legendOrigin&&last?.place===3&&['招待','決勝'].includes(last.grade)&&h.purchasedFor!==last.at);
+}
+/* ===== ラウンド50：SWBC結果画面の「WBC出走権購入」（+版証拠でボタンの存在を確認。価格は原作未確認のため再現側の暫定価格400枚） ===== */
+function wbcBuyButton(replay,finish){
+ const own=finish.find(v=>v.own);if(!own||finish.indexOf(own)===0)return '';
+ const h=state.horses.find(x=>x.id===own.id);if(!h||h.purchasedFor===replay.at)return '';
+ return `<button class="wbc-buy" onclick="buyWbcRight('${h.id}',${replay.at})">WBC出走権購入</button>`;
+}
+async function buyWbcRight(horseId,at){
+ const h=state.horses.find(x=>x.id===horseId);if(!h||h.purchasedFor===at)return;
+ if(!await spend(400,'WBC出走権'))return;
+ h.purchasedFor=at;h.invitesBought=(h.invitesBought||0)+1;save();
+ document.querySelector('.wbc-buy')?.remove();
+ gameNotice('WBC出走権を購入しました。出走登録で使用できます。');
 }
 async function buyInvite(){
  const h=current();if(!h||!legendRight(h)||!await spend(400,'招待競走の出走権'))return;

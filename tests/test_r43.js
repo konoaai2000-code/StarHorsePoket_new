@@ -36,7 +36,7 @@ async function toHome(window,doc){
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
   const h3d=fs.readFileSync(__dirname+'/../assets/js/horse3d.js','utf8');
   // ---------- static ----------
-  check(html.includes('Ver.4.3.40'),'static: version 4.3.40');
+  check(html.includes('Ver.4.3.41'),'static: version 4.3.40');
   check(!html.includes('assets/js/horse3d.js'),'static: horse3d.js NOT loaded by the game (round47 rollback)');
   check(html.includes('data-h3d-stage'),'static: stable stage canvas hook');
   check(html.includes('function initStableH3D'),'static: initStableH3D');

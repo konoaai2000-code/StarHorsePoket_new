@@ -25,7 +25,7 @@ async function toHome(window,doc){
   const html=fs.readFileSync(__dirname+'/../index.html','utf8');
   const css=fs.readFileSync(__dirname+'/../assets/css/game.css','utf8');
   // ---------- static ----------
-  check(html.includes('Ver.4.3.40'),'static: version 4.3.40');
+  check(html.includes('Ver.4.3.41'),'static: version 4.3.40');
   for(const fn of ['showJackpotOverlay','jpAmountText','jpKeySVG','jpLockSVG'])
     check(html.includes('function '+fn),'static: function '+fn);
   check(!html.includes('amount:666660')&&!html.includes('amount:66600'),'static: no fixed jackpot bonus amounts');
