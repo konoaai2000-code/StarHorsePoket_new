@@ -69,10 +69,10 @@ function breed() {
 }
 
 /* ───────── 馬券 ───────── */
-const BET_NOTES = { 単勝: '1着を当てる', 複勝: '3着以内に入る馬を当てる', 枠連: '1・2着の枠を当てる', 馬連: '1・2着を順不同で', 馬単: '1・2着を順番どおりに', ワイド: '3着以内に入る2頭', '3連複': '1〜3着を順不同で', '3連単': '1〜3着を順番どおりに', 四内二頭: '2頭とも4着以内', 五内三頭: '3頭とも5着以内', 大穴単: '1着を当てる。配当が高い', 手堅複: '3着以内。配当は低い' };
+const BET_NOTES = { 単勝: '1着を当てる', 複勝: '3着以内に入る馬を当てる', 枠連: '1・2着の枠を当てる', 馬連: '1・2着を順不同で', 馬単: '1・2着を順番どおりに', ワイド: '3着以内に入る2頭', '3連複': '1〜3着を順不同で', '3連単': '1〜3着を順番どおりに', 四内二頭: '2頭とも4着以内', 五内三頭: '3頭とも5着以内' };
 function tipPanel() {
   settleBets();
-  const p = state.progress, list = betRaces(), k = state.tipKind || '単勝', single = tipSize(k) === 1;
+  const p = state.progress, list = betRaces(), k = tipKinds.includes(state.tipKind) ? state.tipKind : '単勝', single = tipSize(k) === 1;
   const mode = single || state.tipMode === '特殊' ? '通常' : state.tipMode || '通常';
   const bets = (p.bets || []).filter(b => b.at >= state.clock), history = p.betHistory || [];
   const chosen = list.find(r => r.id === state.betRace) || list[0];
@@ -91,7 +91,7 @@ function renderMarks() {
   const box = mode === 'ボックス', single = mode === '通常', size = tipSize(k), frame = k === '枠連';
   const field = betField(race), probs = betProbs(field), rank = [...probs].sort((a, b) => b - a), marks = ['◎', '○', '▲', '△', '△'];
   const own = name => state.horses.find(h => h.name === name);
-  document.getElementById('betFieldInfo').innerHTML = `<table><thead><tr><th>枠</th><th>番</th><th>印</th><th>馬名</th><th>脚質</th><th class="n">単勝</th></tr></thead><tbody>${field.map((v, i) => `<tr class="${v.own ? 'mine' : ''}"><td><b class="gate gate-${frame ? Math.floor(i / 2) + 1 : GATE_OF(i, field.length)}">${frame ? Math.floor(i / 2) + 1 : GATE_OF(i, field.length)}</b></td><td class="n">${i + 1}</td><td class="mark">${marks[rank.indexOf(probs[i])] || ''}</td><td><b>${esc(v.name)}</b></td><td>${esc(own(v.name)?.tactics?.style || own(v.name)?.style || rivalStyle(v.name))}</td><td class="n">${(1 / probs[i]).toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
+  document.getElementById('betFieldInfo').innerHTML = `<table><thead><tr><th>枠</th><th>番</th><th>印</th><th>馬名</th><th>脚質</th><th class="n">単勝</th></tr></thead><tbody>${field.map((v, i) => `<tr class="${v.own ? 'mine' : ''}"><td><b class="gate gate-${frame ? Math.floor(i / 2) + 1 : GATE_OF(i, field.length)}">${frame ? Math.floor(i / 2) + 1 : GATE_OF(i, field.length)}</b></td><td class="n">${i + 1}</td><td class="mark">${marks[rank.indexOf(probs[i])] || ''}</td><td><b>${esc(v.name)}</b></td><td>${esc(own(v.name)?.tactics?.style || own(v.name)?.style || rivalStyle(v.name))}</td><td class="n">${Math.max(1, .88 / probs[i]).toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
   const count = frame ? Math.ceil(field.length / 2) : field.length, ordered = ['馬単', '3連単'].includes(k);
   const legend = g => box ? '選ぶ' : size === 1 ? '選ぶ' : ordered ? ['1着', '2着', '3着'][g] : ['1頭目', '2頭目', '3頭目'][g];
   document.getElementById('marks').innerHTML = Array.from({ length: box ? 1 : size }, (_, g) => `<div class="mark-row"><span>${legend(g)}</span>${Array.from({ length: count }, (_, i) => `<label><input type="${single ? 'radio' : 'checkbox'}" name="mark${g}" value="${i}" onchange="updateTipCount()"><b>${i + 1}</b></label>`).join('')}</div>`).join('');
@@ -175,7 +175,7 @@ function nameFoal(h) {
   const who = `${coat}の${h.sex === '牝' ? '牝' : '牡'}。${t >= 70 ? '気が強く、人の手を焼かせる。' : t >= 40 ? '元気がよく、よく食べる。' : 'おとなしく、人をよく見ている。'}`;
   const d = document.createElement('dialog');
   d.className = 'birth naming page-dialog';
-  d.innerHTML = `<header class="page-head"><h2>馬名登録</h2><span>第${h.gen}代</span></header><div class="naming-body"><div>${photo(h, `父 ${esc(h.parents[0])}　母 ${esc(h.parents[1])}`)}<p>${esc(who)}</p><p>${h.theories.filter(x => !/未登録|なし/.test(x)).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</p></div>
+  d.innerHTML = `<header class="page-head"><h2>馬名登録</h2><span>第${h.gen}代</span></header><div class="naming-body"><div>${photo(h, `父 ${esc(h.parents[0])}　母 ${esc(h.parents[1])}`)}<p>${esc(who)}</p><p>${h.theories.filter(x => !/未登録|なし/.test(x)).map(x => `<span class="tag">${esc(theoryName(x))}</span>`).join('')}</p></div>
   <form method="dialog"><label for="birthName">馬名（18文字まで）</label><input id="birthName" maxlength="18" value="${esc(h.name)}" autocomplete="off"><div class="row"><button type="button" onclick="autoFoalName()">別の候補</button><button type="button" aria-pressed="${!!state.kanmuriOn}" onclick="toggleKanmuri(this)">冠名 ${state.kanmuriOn ? 'ON' : 'OFF'}</button><button type="button" onclick="toggleBirthTree(this)">血統表</button></div><div class="birth-tree" hidden>${[1, 2, 3, 4, 5].map(g => `<p><b>${g}代前</b>　${(h.ancestry[g] || []).filter(Boolean).map(esc).join('、') || '未登録'}</p>`).join('')}</div><button type="submit" class="cta birth-decide">この名前で登録する</button></form></div>`;
   d.addEventListener('cancel', e => e.preventDefault());
   d.querySelector('form').onsubmit = e => {
@@ -198,7 +198,6 @@ function confirmRetirement(id) {
   const h = current(), menu = document.getElementById('menuDialog');
   if (!h || h.id !== id || locked || weekInProgress || retirementReason(h) || !menu.open || menu.dataset.view !== 'retireConfirm') return;
   const stud = h.sex !== 'セン';
-  if (stud) { if (state.progress.gems < 1) { gameNotice('蹄鉄が足りません。'); return; } state.progress.gems--; }
   retire(h);
   closeMenu();
   const best = [...h.results].filter(r => r.place === 1).sort((a, b) => (b.prize || 0) - (a.prize || 0)).slice(0, 4);
@@ -211,3 +210,14 @@ function auctionView() {
   const lead = b.sold ? 'あなたが落札しました' : b.leader === 'player' ? 'あなたが最高値' : b.leader === 'npc' ? 'ほかの馬主が最高値' : '入札を待っています';
   facilityView('auctionBid', 'セリ市', `<div class="bidding"><section><p class="role">${esc(lot.sex)}・当歳</p><h2>${esc(lot.sire.name)}<small>×</small>${esc(lot.dam.name)}</h2><figure class="photo"><div class="photo-print">${horseArt({ ...lot.dam, color: lot.dam.color || '鹿毛' })}</div></figure></section><section class="verdict"><p>${lead}</p><p class="price ${b.leader === 'player' || b.sold ? 'yours' : ''}">${num(b.price)}<small>枚</small></p><p>手持ち ${num(state.medals)}枚</p><div class="row">${[100, 1000].map(n => `<button class="cta" onclick="bidAuction(${n})" ${idle || state.medals < b.price + n ? 'disabled' : ''}>＋${num(n)}</button>`).join('')}<button onclick="passAuction()" ${idle ? 'disabled' : ''}>降りる</button></div><ul class="bid-log">${(b.log || []).slice(-6).reverse().map(x => `<li>${esc(x)}</li>`).join('')}</ul></section></div>`);
 }
+
+const theoryName = x => x === 'レジェンド生産' ? '名馬の配合' : x;
+
+/* ───────── 頭絡（馬具くじの景品をつける） ───────── */
+function accOpen() {
+  const h = current();
+  if (!h) return;
+  const own = [0, ...(state.progress.gear || [])], names = ['革', '緋', '紺', '金'], colors = ['#663d24', '#a0383b', '#354e88', '#b8892b'];
+  facilityView('accessory', '頭絡', `<div class="tack-page">${photo(h, `${h.name}　${names[h.tack || 0]}の頭絡`, 'head')}<div class="tack-list">${names.map((n, i) => `<button aria-pressed="${(h.tack || 0) === i}" ${own.includes(i) ? `onclick="wearTack(${i})"` : 'disabled'}><i style="background:${colors[i]}"></i>${n}${own.includes(i) ? '' : '<small>未入手</small>'}</button>`).join('')}<p>緋・紺・金は「血統書くじ」の馬具から出る。能力は変わらない</p></div></div>`);
+}
+function wearTack(i) { const h = current(); h.tack = i; save(); accOpen(); }

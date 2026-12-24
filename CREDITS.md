@@ -1,4 +1,4 @@
-# 音源クレジット
+# クレジット
 
 ## 効果音（assets/audio/sfx/）
 音量の調整、トリミング、フェードの加工を施して使用。
@@ -15,3 +15,11 @@
 | great.mp3, success.mp3 | [85 Short music jingles](https://opengameart.org/content/85-short-music-jingles) | Kenney | CC0 |
 | click.mp3, error.mp3 | [51 UI sound effects](https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks) | Kenney | CC0 |
 | assets/js/horse3d.js（WebGL描画エンジン＋3D馬モデル） | 本プロジェクトのオリジナルコード（外部ライブラリ不使用、馬モデルはプロシージャル生成）。※ラウンド47（2026-12-10）で WebGL 3D は全面ロールバックされ、現在は未使用（index.html から読み込まない）。将来の実モデル搭載の土台として温存 | — | — |
+
+## 書体（assets/fonts/）
+使う文字だけに絞り、WOFF2 に変換して使用。どちらも [SIL Open Font License 1.1](https://openfontlicense.org/)。
+
+| ファイル | 元の書体 | 著作権表示 |
+| --- | --- | --- |
+| chronicle-midashi.woff2 | Noto Sans JP | (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source' |
+| chronicle-daiji.woff2 | Shippori Mincho B1 | Copyright 2021 The Shippori Mincho Project Authors (https://github.com/fontdasu/ShipporiMincho) |

@@ -450,7 +450,7 @@ dialog::backdrop{background:var(--ink);opacity:.55}
 .race-tabs button[aria-pressed=true] .g{border-color:var(--sheet)}
 .race-line{font-size:13px;margin:6px 0 4px}
 .bet-slip{background:var(--sheet);border:1px solid var(--ink);border-top-width:4px;padding:10px 12px 12px;position:sticky;top:58px}
-.kinds{display:grid;grid-template-columns:repeat(4,1fr)}
+.kinds{display:grid;grid-template-columns:repeat(5,1fr)}
 .kinds button{margin:0 -1px -1px 0;padding:5px 2px;min-height:34px;font-size:13px}
 .mark-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--hair);padding:7px 0}
 .mark-row>span{width:3.6em;font-size:12px;font-weight:700}
@@ -640,3 +640,36 @@ em{font-style:normal}
 .confirm-cards{align-items:stretch}.confirm-heart{align-self:center}
 .confirm-trait:not(.has){display:none}
 @media (orientation:portrait){.page-head h2{font-size:20px}.confirm-cards{grid-template-columns:1fr 1fr}.confirm-heart{grid-column:1/-1;grid-row:2}}
+
+/* 頭絡 */
+.tack-page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;max-width:760px}
+.tack-page .photo-print svg{filter:none}
+.tack-list{display:grid;gap:0}
+.tack-list button{display:flex;align-items:center;gap:10px;margin-top:-1px;text-align:left;min-height:46px}
+.tack-list i{width:22px;height:22px;border:1px solid var(--ink);flex:none}
+.tack-list small{margin-left:auto}
+.tack-list p{font-size:12px;margin-top:10px}
+/* 細部 */
+td.mark{display:table-cell;min-width:0}
+.mark-row:has(label:nth-of-type(7)){display:grid;grid-template-columns:3.6em repeat(6,minmax(0,1fr));gap:5px}
+.mark-row:has(label:nth-of-type(7))>span{grid-row:1/9}
+.mark-row label{margin:0;padding:0}.mark-row:has(label:nth-of-type(7)) b{width:100%}
+.q-bar,.charge-gauge{height:auto;min-height:20px}
+.q-bar span,.charge-gauge span{display:block;line-height:18px;font-size:11px}
+.title-staff{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.title-staff label{align-items:center}
+@media (orientation:landscape) and (max-height:460px){
+ .cover-sub:has(.slots){max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 24px;padding-top:14px}
+ .cover-sub:has(.slots)>h2{grid-column:1/-1}
+ .cover-sub:has(.slots)>.slots{grid-column:1;grid-row:2}
+ .cover-sub:has(.slots)>#titleStaff{grid-column:2;grid-row:2;width:100%}
+ .cover-sub:has(.slots)>.row{grid-column:1/-1}
+}
+.finder{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0}
+.finder label{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:13px}
+.finder input:not([type=checkbox]){width:11em;min-height:38px}.finder select{min-height:38px}
+.stock-grid,.cert-grid{align-items:start}
+.facility-body{max-width:1240px}
+@media (orientation:landscape){#menuDialog{width:calc(100vw - var(--rail) - env(safe-area-inset-left));border-left:0}}
+@media (orientation:landscape) and (max-height:460px){.cover-daiji .weekly{display:none}}
+#raceIntro{position:fixed}

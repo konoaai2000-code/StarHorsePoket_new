@@ -11,6 +11,24 @@ const PAPER_NAV = [
   ['predict', '馬券', "homeInfo('predict')"],
   ['library', '資料室', "go('library')"]
 ];
+/* 難しさの調整値。相手の強さ・斤量・馬体重・血の積み重ねはここだけで決まる */
+const BALANCE = {
+  rise: { 条件戦: -9, OP: 13, 特別: 13, 重賞: 16, GIII: 19, GII: 21, GI: 22, 国際GI: 18, 招待: 15, 決勝: 11 },
+  luck: 12,    // 当日の出来の振れ幅
+  kg: .35,     // ベスト体重から6kgを超えた分の、1kgごとの割引
+  load: 1.5,   // 背負う斤量1kgごとの割引
+  blood: .65   // 親の素質が仔の成長上限に効く強さ
+};
+/* 単勝オッズ：試走で数えた勝率から1割強を引いたもの。馬券・出馬表・中継で同じ値になる */
+const winOdds = list => betProbs(list.map(v => ({ name: v.name, own: v.own, ability: v.estimate ?? v.ability ?? v.score }))).map(p => Math.max(1, .88 / p).toFixed(1));
+const levelOf = r => r.level + (BALANCE.rise[r.grade] || 0);
+/* 斤量：GIは定量。GIIはGI勝ち、それ以下は重賞勝ちで1kgずつ重くなる。勝った馬ほど上の舞台が得になる */
+function overload(h, r) {
+  if (['GI', '国際GI', '招待', '決勝', '条件戦', '新馬'].includes(r.grade)) return 0;
+  const worth = r.grade === 'GII' ? { GI: 1, 国際GI: 1, 招待: 2, 決勝: 2 } : { GIII: 1, 重賞: 1, GII: 1.5, GI: 2, 国際GI: 2, 招待: 3, 決勝: 3 };
+  const kg = h.results.reduce((n, x) => n + (x.place === 1 ? worth[x.grade] || 0 : 0), 0);
+  return Math.min(r.grade === 'GII' ? 3 : 6, Math.floor(kg * 2) / 2);
+}
 const num = n => Number(n || 0).toLocaleString();
 const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
 
@@ -75,10 +93,11 @@ function tipOf(h, r, at = nextDate(r)) {
   const field = plannedField(h, r, at).filter(v => !v.own);
   const mood = ((visualSeed(h.id + r.id + at) % 100) / 100 - .5) * 5;
   const mine = ownScore(h, r, at) + mood;
+  const L = BALANCE.luck;
   let hit = 0;
   for (let i = 0; i < 160; i++) {
-    const a = mine + ((i * 7919 % 160) / 160 - .5) * 16;
-    if (field.every((v, k) => a > v.ability + (((visualSeed(v.name) + i * 104729 + k * 7) % 190) / 10 - 9))) hit++;
+    const a = mine + ((i * 7919 % 160) / 160 - .5) * 2 * L;
+    if (field.every((v, k) => a > v.ability + ((visualSeed(v.name) + i * 104729 + k * 7) % 997) / 997 * (2 * L + 3) - L - 1)) hit++;
   }
   const p = hit / 160;
   return { p, mark: p >= .5 ? '◎' : p >= .3 ? '○' : p >= .15 ? '▲' : p >= .05 ? '△' : '' };
@@ -170,11 +189,12 @@ function planOf(h) {
   const open = v => v && !v.lock;
   let tv = racing ? null : t.find(v => v.id === p.t && open(v));
   if (racing && p.raceT === state.clock) tv = t.find(v => v.id === p.t && open(v)) || null;
+  const off = h.weight - h.ideal;
   if (!tv && !racing && p.t !== 'none') tv = h.fatigue >= 45 ? REST : t.find(v => v.id === recommendedCourse(h)) || t[1];
   if (p.t === 'none' && !racing) tv = null;
   let fv = f.find(v => v.id === p.f && open(v));
-  if (!fv && p.f !== 'none') fv = f.find(v => v.id === (h.fatigue >= 30 ? 4 : 1) && open(v)) || f[0];
-  return { t: tv, s: [0, 1, 2].includes(p.s) ? p.s : 1, f: fv || null, racing };
+  if (!fv && p.f !== 'none' && (off <= 6 || h.fatigue >= 30)) fv = f.find(v => v.id === (h.fatigue >= 30 ? 4 : off < -4 ? 0 : 1) && open(v)) || f[0];
+  return { t: tv, s: [0, 1, 2].includes(p.s) ? p.s : off > 6 ? 2 : off < -4 ? 0 : 1, f: fv || null, racing };
 }
 const hasStrength = v => v && [0, 1, 2, 6, 8].includes(v.id);
 function planWeight(p) {
@@ -348,19 +368,19 @@ function setEntry(patch) { Object.assign(draftEntry, patch); drawEntry(true); }
 function drawEntry(keep) {
   const h = current(), d = draftEntry, r = races.find(x => x.id === d.id), at = d.at;
   const people = plannedField(h, r, at), order = [...people].sort((a, b) => b.ability - a.ability);
-  const total = people.reduce((n, v) => n + Math.exp(v.ability / 12), 0), marks = ['◎', '○', '▲', '△', '△'];
+  const odds = winOdds(people), marks = ['◎', '○', '▲', '△', '△'];
   const pace = paceOf(h, r, at, d.style), gap = distanceGap(h, r.distance), fee = entryFee(r.grade, r), solo = singleRemaining(h, r);
   const scroll = keep ? document.querySelector('.card-table')?.scrollTop : 0, top = keep ? document.getElementById('menuDialog').scrollTop : 0;
-  const base = ({ GI: 57, '国際GI': 57, GII: 56, GIII: 55 })[r.grade] || 54;
+  const extra = overload(h, r);
   const body = `<div class="entry-page"><section><div class="race-title">${gradeTag(r.grade)}<h3>${esc(r.name)}</h3><p>${weeksAway(at)}　${esc(r.course || '')}${surfaceTag(r.apt, r.distance)}　馬場 ${goingOf(r, at)}　${people.length}頭</p><p class="purse">1着 ${num(award(r.grade, 1, r))}　2着 ${num(award(r.grade, 2, r))}　3着 ${num(award(r.grade, 3, r))}　登録料 ${fee}</p></div>
   <div class="card-table"><table><thead><tr><th>枠</th><th>番</th><th>印</th><th>馬名</th><th>脚質</th><th>斤量</th><th>騎手</th><th>馬体重</th><th>単勝</th></tr></thead><tbody>${people.map((v, i) => {
     const own = v.own && state.horses.find(x => x.name === v.name), me = own && own.id === h.id;
     const gate = Math.min(8, Math.floor(i * 8 / people.length) + 1), rank = order.indexOf(v);
-    return `<tr class="${v.own ? 'mine' : ''}"><td><b class="gate gate-${gate}">${gate}</b></td><td class="n">${i + 1}</td><td class="mark">${marks[rank] || ''}</td><td class="name">${esc(v.name)}</td><td>${me ? d.style : own ? own.style : rivalStyle(v.name)}</td><td class="n">${base + (own ? 0 : visualSeed(v.name) % 3 === 0 ? 1 : 0)}</td><td>${esc(me ? riders[d.rider]?.[0] || '' : riders[visualSeed(v.name) % riders.length][0])}</td><td class="n">${own ? own.weight : 440 + visualSeed(v.name + 'w') % 80}</td><td class="n">${Math.max(1.1, total * .8 / Math.exp(v.ability / 12)).toFixed(1)}</td></tr>`;
+    return `<tr class="${v.own ? 'mine' : ''}"><td><b class="gate gate-${gate}">${gate}</b></td><td class="n">${i + 1}</td><td class="mark">${marks[rank] || ''}</td><td class="name">${esc(v.name)}</td><td>${me ? d.style : own ? own.style : rivalStyle(v.name)}</td><td class="n">${own ? (own.sex === '牝' ? 55 : 57) + overload(own, r) : visualSeed(v.name) % 3 === 0 ? 55 : 57}</td><td>${esc(me ? riders[d.rider]?.[0] || '' : riders[visualSeed(v.name) % riders.length][0])}</td><td class="n">${own ? own.weight : 440 + visualSeed(v.name + 'w') % 80}</td><td class="n">${odds[i]}</td></tr>`;
   }).join('')}</tbody></table></div></section>
   <section class="orders"><h3>展開</h3><p><b>${pace.word}</b>　逃げ${pace.front}頭　${pace.note}</p>
   <p><b>本紙の見立て</b>　<i class="mark">${tipOf(h, r, at).mark || '無印'}</i>${({ '◎': '勝ち負け', '○': '有力', '▲': '一発はある', '△': '苦しい' })[tipOf(h, r, at).mark] || '相手が強い'}　${restLabel(h, at)}</p>
-  <p class="cautions">${[state.clock > 0 && h.results.length && at - h.results.at(-1).at <= 2 ? '間隔が詰まっている' : '', gap ? `距離が${gap}m合わない` : '', h.apt === r.apt || h.dualSurface ? '' : '馬場が合わない', Math.abs(h.weight - h.ideal) > 6 ? `体重 ${signed(h.weight - h.ideal)}kg` : ''].filter(Boolean).join('　')}</p>
+  <p class="cautions">${[state.clock > 0 && h.results.length && at - h.results.at(-1).at <= 2 ? '間隔が詰まっている' : '', extra ? `実績で斤量＋${extra}kg` : '', gap ? `距離が${gap}m合わない` : '', h.apt === r.apt || h.dualSurface ? '' : '馬場が合わない', Math.abs(h.weight - h.ideal) > 6 ? `体重 ${signed(h.weight - h.ideal)}kg` : ''].filter(Boolean).join('　')}</p>
   <h3>位置取り</h3><div class="seg">${styles.map(k => `<button aria-pressed="${d.style === k}" onclick="setEntry({style:'${k}'})">${k}${k === h.style ? '<small>得意</small>' : ''}</button>`).join('')}</div>
   <h3>騎手</h3><div class="rider-pick">${riders.map(([n, st, sf], i) => `<button aria-pressed="${d.rider === i}" onclick="setEntry({rider:${i}})"><b>${esc(n)}</b><small>${st}・${sf}${h.regularRider === i ? '・主戦' : ''}</small></button>`).join('')}</div>
   ${Number.isInteger(h.regularRider) && d.rider === h.regularRider ? `<h3>仕掛け</h3><div class="seg">${['早め', '普通', '遅め'].map(k => `<button aria-pressed="${d.timing === k}" onclick="setEntry({timing:'${k}'})">${k}</button>`).join('')}</div>` : ''}
