@@ -1904,7 +1904,7 @@ function coursePhase(g,d){
  return Math.abs(coursePoint(g,-left).tz)>.12?'コーナー':'直線区間'
 }
 function courseInset(ctx,g,d){
- const X=574,Y=196,W=112,H=50;ctx.save();ctx.fillStyle='#f4f5f2';ctx.fillRect(X,Y,W,H);ctx.strokeStyle='#16181b';ctx.lineWidth=1;ctx.strokeRect(X+.5,Y+.5,W-1,H-1);ctx.translate(X+W/2,Y+H/2+5);
+ const W=112,H=50,Y=196,X=350+350*(lens?.fit||1)-W-14;ctx.save();ctx.fillStyle='#f4f5f2';ctx.fillRect(X,Y,W,H);ctx.strokeStyle='#16181b';ctx.lineWidth=1;ctx.strokeRect(X+.5,Y+.5,W-1,H-1);ctx.translate(X+W/2,Y+H/2+5);
  const scale=g.straightOnly?.09:Math.min(94/(g.straight+2*g.radius),28/(2*g.radius));
  const map=m=>{const p=coursePoint(g,m);return [(g.straightOnly?p.x+500:p.x)*scale,p.z*scale]};
  ctx.strokeStyle='#8b928e';ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=96;i++){const p=map((i/96-1)*(g.straightOnly?1000:g.lap));if(i)ctx.lineTo(...p);else ctx.moveTo(...p)}ctx.stroke();

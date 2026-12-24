@@ -182,7 +182,7 @@ tr.mine>*,tr.home-runner>*,.mine{background:var(--mark)}
 .debut-grid button[aria-pressed=true] *{color:#fff}
 .debut-grid span{font-weight:400;font-size:12px}
 .barn.empty{display:block}
-@media (orientation:portrait),(max-width:700px){
+@media (orientation:portrait),(max-width:560px){
  .front{grid-template-columns:minmax(0,1fr) 46px;grid-template-areas:"lead mast" "mine mine" "week week";gap:14px 12px}
  .lead h1{font-size:clamp(30px,9.4vw,54px)}.daiji{font-size:18px}
  .this-week{border-left:0;padding-left:0}.my-stable{margin-top:0}
@@ -245,7 +245,7 @@ dialog::backdrop{background:var(--ink);opacity:.55}
 .orders .commit{background:var(--paper);margin:12px 0 0;padding:8px 0}
 .orders .commit .cta{width:100%}
 .check{margin-top:10px;font-size:13px}
-@media (orientation:portrait),(max-width:700px){.entry-page{grid-template-columns:minmax(0,1fr)}.card-table th:nth-child(6),.card-table td:nth-child(6),.card-table th:nth-child(7),.card-table td:nth-child(7){display:none}}
+@media (orientation:portrait),(max-width:560px){.entry-page{grid-template-columns:minmax(0,1fr)}.card-table th:nth-child(6),.card-table td:nth-child(6),.card-table th:nth-child(7),.card-table td:nth-child(7){display:none}}
 .invite-list li{border-bottom:1px solid var(--hair);padding:5px 0}
 .invite-list button{display:grid;grid-template-columns:minmax(0,1fr) 5em 5em 9em;width:100%;text-align:left;align-items:baseline;border:0;background:none}
 .invite-list button small{font-size:12px}
@@ -464,7 +464,7 @@ dialog::backdrop{background:var(--ink);opacity:.55}
 .bet-slip .cta{min-width:9em}
 .slips li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;border-bottom:1px dashed var(--ink);padding:6px 0;font-size:13px}
 tr.hit td{color:var(--red);font-weight:700}
-@media (orientation:portrait),(max-width:700px){.bet-page{grid-template-columns:minmax(0,1fr)}.bet-slip{position:static}}
+@media (orientation:portrait),(max-width:560px){.bet-page{grid-template-columns:minmax(0,1fr)}.bet-slip{position:static}}
 
 /* ── 番組表 ── */
 .program-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
@@ -567,7 +567,7 @@ body.page-open{overflow:hidden}
 .seg>button{white-space:nowrap;flex:1 1 auto}
 .month-table{margin-top:10px}
 .settings label:not(.line){display:flex;justify-content:space-between;border-bottom:1px solid var(--hair);padding:6px 0}
-@media (orientation:portrait),(max-width:700px){.front{grid-template-columns:minmax(0,1fr) 54px}}
+@media (orientation:portrait),(max-width:560px){.front{grid-template-columns:minmax(0,1fr) 54px}}
 
 /* ── 旧来のページを紙面にそろえる ── */
 .facility-body svg:not(.keep),#app.secondary-page svg{filter:grayscale(1) contrast(1.1)}
@@ -673,3 +673,23 @@ td.mark{display:table-cell;min-width:0}
 @media (orientation:landscape){#menuDialog{width:calc(100vw - var(--rail) - env(safe-area-inset-left));border-left:0}}
 @media (orientation:landscape) and (max-height:460px){.cover-daiji .weekly{display:none}}
 #raceIntro{position:fixed}
+@media (orientation:landscape){.race-bar label{margin:0;min-height:32px;display:flex;align-items:center;gap:5px}}
+@media (orientation:landscape) and (max-width:900px){
+ .card-table th,.card-table td{padding-left:4px;padding-right:4px}
+ .card-table td.name{font-size:15px}
+ .this-week:has(.invite-big) li:nth-child(n+4){display:none}
+ .this-week .invite-big{min-height:34px;padding:5px 8px}
+}
+@media (orientation:landscape) and (max-width:760px){.card-table th:nth-child(7),.card-table td:nth-child(7){display:none}}
+@media (orientation:landscape) and (min-width:561px) and (max-width:760px){
+ .front{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 50px;column-gap:12px}
+ .barn{grid-template-columns:200px minmax(0,1fr);column-gap:12px}
+ .entry-page{grid-template-columns:minmax(0,1.35fr) minmax(210px,1fr);gap:12px}
+ .bet-page{grid-template-columns:minmax(0,1.2fr) minmax(240px,1fr);gap:12px}
+ .page-head span{white-space:normal}
+}
+@media (orientation:landscape) and (min-width:561px) and (max-width:760px){
+ .this-week li:nth-child(n+5){display:none}
+ .file dl{column-gap:6px}.file dt{white-space:nowrap}
+ .file dl:has(dd){font-size:12px;grid-template-columns:auto minmax(0,1fr)}
+}

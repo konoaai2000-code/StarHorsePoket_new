@@ -20,7 +20,7 @@ const BALANCE = {
   blood: .65   // 親の素質が仔の成長上限に効く強さ
 };
 /* 単勝オッズ：試走で数えた勝率から1割強を引いたもの。馬券・出馬表・中継で同じ値になる */
-const winOdds = list => betProbs(list.map(v => ({ name: v.name, own: v.own, ability: v.estimate ?? v.ability ?? v.score }))).map(p => Math.max(1, .88 / p).toFixed(1));
+const winOdds = list => betProbs(list.map(v => ({ name: v.name, own: v.own, ability: v.estimate ?? v.ability ?? v.score }))).map(p => .88 / p).map(o => o >= 100 ? String(Math.round(o)) : Math.max(1, o).toFixed(1));
 const levelOf = r => r.level + (BALANCE.rise[r.grade] || 0);
 /* 斤量：GIは定量。GIIはGI勝ち、それ以下は重賞勝ちで1kgずつ重くなる。勝った馬ほど上の舞台が得になる */
 function overload(h, r) {
@@ -100,7 +100,9 @@ function tipOf(h, r, at = nextDate(r)) {
     if (field.every((v, k) => a > v.ability + ((visualSeed(v.name) + i * 104729 + k * 7) % 997) / 997 * (2 * L + 3) - L - 1)) hit++;
   }
   const p = hit / 160;
-  return { p, mark: p >= .5 ? '◎' : p >= .3 ? '○' : p >= .15 ? '▲' : p >= .05 ? '△' : '' };
+  /* 印は出馬表と同じ「力の順」、言葉は「勝てる見込み」 */
+  const rank = field.filter(v => v.ability > mine - mood).length;
+  return { p, mark: ['◎', '○', '▲', '△', '△'][rank] || '', word: p >= .5 ? '勝ち負け' : p >= .3 ? '有力' : p >= .15 ? '一発はある' : p >= .05 ? '苦しい' : '相手が強い' };
 }
 function paceOf(h, r, at, style = h.style) {
   const runs = plannedField(h, r, at).map(v => v.own && v.name === h.name ? style : v.own ? (state.horses.find(x => x.name === v.name)?.style || '先行') : rivalStyle(v.name));
@@ -379,7 +381,7 @@ function drawEntry(keep) {
     return `<tr class="${v.own ? 'mine' : ''}"><td><b class="gate gate-${gate}">${gate}</b></td><td class="n">${i + 1}</td><td class="mark">${marks[rank] || ''}</td><td class="name">${esc(v.name)}</td><td>${me ? d.style : own ? own.style : rivalStyle(v.name)}</td><td class="n">${own ? (own.sex === '牝' ? 55 : 57) + overload(own, r) : visualSeed(v.name) % 3 === 0 ? 55 : 57}</td><td>${esc(me ? riders[d.rider]?.[0] || '' : riders[visualSeed(v.name) % riders.length][0])}</td><td class="n">${own ? own.weight : 440 + visualSeed(v.name + 'w') % 80}</td><td class="n">${odds[i]}</td></tr>`;
   }).join('')}</tbody></table></div></section>
   <section class="orders"><h3>展開</h3><p><b>${pace.word}</b>　逃げ${pace.front}頭　${pace.note}</p>
-  <p><b>本紙の見立て</b>　<i class="mark">${tipOf(h, r, at).mark || '無印'}</i>${({ '◎': '勝ち負け', '○': '有力', '▲': '一発はある', '△': '苦しい' })[tipOf(h, r, at).mark] || '相手が強い'}　${restLabel(h, at)}</p>
+  <p><b>本紙の見立て</b>　<i class="mark">${tipOf(h, r, at).mark || '無印'}</i>${tipOf(h, r, at).word}　${restLabel(h, at)}</p>
   <p class="cautions">${[state.clock > 0 && h.results.length && at - h.results.at(-1).at <= 2 ? '間隔が詰まっている' : '', extra ? `実績で斤量＋${extra}kg` : '', gap ? `距離が${gap}m合わない` : '', h.apt === r.apt || h.dualSurface ? '' : '馬場が合わない', Math.abs(h.weight - h.ideal) > 6 ? `体重 ${signed(h.weight - h.ideal)}kg` : ''].filter(Boolean).join('　')}</p>
   <h3>位置取り</h3><div class="seg">${styles.map(k => `<button aria-pressed="${d.style === k}" onclick="setEntry({style:'${k}'})">${k}${k === h.style ? '<small>得意</small>' : ''}</button>`).join('')}</div>
   <h3>騎手</h3><div class="rider-pick">${riders.map(([n, st, sf], i) => `<button aria-pressed="${d.rider === i}" onclick="setEntry({rider:${i}})"><b>${esc(n)}</b><small>${st}・${sf}${h.regularRider === i ? '・主戦' : ''}</small></button>`).join('')}</div>
